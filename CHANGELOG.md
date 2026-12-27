@@ -1,3 +1,11 @@
+# [3.0.2] - 2026-12-27
+
+### Security
+
+- Update the development dependencies with known vulnerabilities:
+  `handlebars`, `protobufjs`, `brace-expansion`, `minimatch` and `glob`.
+- No change in the published code or in its dependencies.
+
 # [3.0.1] - 2026-08-28
 
 ### Added
