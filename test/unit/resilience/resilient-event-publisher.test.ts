@@ -110,6 +110,44 @@ describe('ResilientEventPublisher confirmed publishing', () => {
         expect(require('amqplib').connect).toHaveBeenCalledTimes(2);
     });
 
+    it.each([
+        ['an unroutable return', (channel: MockChannel) => channel.returnNextPublication()],
+        ['a broker nack', (channel: MockChannel) => channel.failNextConfirm(new Error('message nacked'))]
+    ])('keeps the shared channel after %s', async (_name, fail) => {
+        const publisher = track(new ResilientEventPublisher({connection: 'amqp://localhost', queue: 'orders'}));
+        await (publisher as any).ensureConnected();
+        fail((publisher as any).queue.channel as MockChannel);
+        await expect(publisher.publish({messageId: 'kept', payload: {}})).resolves.toBeUndefined();
+        expect(require('amqplib').connect).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the shared channel when the payload cannot be serialized', async () => {
+        const publisher = track(new ResilientEventPublisher({connection: 'amqp://localhost', queue: 'orders'}));
+        const circular: Record<string, unknown> = {};
+        circular.self = circular;
+        await expect(publisher.publish({messageId: 'circular', payload: circular})).rejects.toThrow(/circular/i);
+        expect(require('amqplib').connect).toHaveBeenCalledTimes(1);
+    });
+
+    it('reports returned and failed publications made without a store', async () => {
+        const names: string[] = [];
+        const publisher = track(new ResilientEventPublisher({
+            connection: 'amqp://localhost',
+            queue: 'orders',
+            metricsEnabled: true,
+            metricsSink: {emit: event => { names.push(event.name); }}
+        }));
+        await (publisher as any).ensureConnected();
+        const publish = jest.spyOn((publisher as any).queue, 'publish')
+            .mockRejectedValue(new Error('[AMQP] Message lost was returned as unroutable'));
+
+        await expect(publisher.publish({messageId: 'lost', payload: {}})).rejects.toThrow('unroutable');
+        expect(publish).toHaveBeenCalledTimes(2);
+        expect(names.filter(name => name === 'publish.returned')).toHaveLength(2);
+        expect(names.filter(name => name === 'publish.failed')).toHaveLength(1);
+        expect(publisher.getMetrics()?.processingErrors).toBe(1);
+    });
+
     it('rejects storeOnly when no store can persist the event', async () => {
         const publisher = track(new ResilientEventPublisher({connection: 'amqp://localhost', queue: 'orders'}));
         await expect(publisher.publish({messageId: 'missing-store', payload: {}}, {storeOnly: true}))

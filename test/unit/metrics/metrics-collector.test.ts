@@ -171,6 +171,16 @@ describe('MetricsCollector', () => {
 
     // ─── Combined scenarios ─────────────────────────────────────────────────────
 
+    describe('emit()', () => {
+        it.each(['publish.failed', 'consume.retry_scheduled', 'consume.failed'] as const)(
+            'counts %s as a processing error',
+            name => {
+                collector.emit({name, timestamp: Date.now()});
+                expect(collector.getSnapshot().processingErrors).toBe(1);
+            }
+        );
+    });
+
     describe('combined usage', () => {
         it('should track a full message lifecycle', () => {
             collector.increment('messagesReceived');

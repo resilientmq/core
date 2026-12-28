@@ -104,6 +104,9 @@ export class MetricsCollector implements MetricsSink {
     emit(event: ResilienceMetricEvent): void {
         const counter = this.counterFor(event.name);
         if (counter) this.counters[counter]++;
+        if (event.name === 'consume.retry_scheduled' || event.name === 'consume.failed') {
+            this.counters.processingErrors++;
+        }
         if (event.durationMs !== undefined) this.recordProcessingTime(event.durationMs);
         else this.lastActivityAt = new Date(event.timestamp);
     }

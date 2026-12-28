@@ -11,7 +11,7 @@ Both are optional. You give a `store` to the consumer or the publisher. The conn
 Before the handler runs, the consumer claims the event. The claim has three results:
 
 - `completed`: the event is in a final state. The delivery is acknowledged as a duplicate.
-- `busy`: a lease that has not expired owns the event. The delivery is requeued.
+- `busy`: a lease that has not expired owns the event. The delivery is requeued or held, see [Delivery and retries](page:concepts/delivery).
 - `acquired`: the handler runs. The claim returns a fencing token.
 
 | From | To | When |
@@ -29,7 +29,7 @@ The inbox identity includes a hash of `serviceId` and the queue name. When `serv
 
 The lease is not renewed. `processingLeaseMs` must be larger than `processingTimeoutMs`.
 
-Two cases keep the event in `PROCESSING` until the lease expires: a processing timeout, and an abort caused by shutdown or a lost connection. Until then, redeliveries get `busy`.
+Two cases keep the event in `PROCESSING` until the lease expires: a processing timeout, and an aborted handler that does not return in time. Until then, redeliveries get `busy`. A handler that returns after an abort leaves the event in `RETRY`, so the next delivery can claim it.
 
 ## Outbox
 

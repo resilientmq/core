@@ -25,13 +25,13 @@ Con cada entrega el consumidor hace esto:
 | Tipo desconocido, `ignoreUnknownEvents` distinto de `false` | Se confirma sin tocar el almacén |
 | Tipo desconocido, `ignoreUnknownEvents: false` | No se ejecuta ningún manejador. Se anota como hecho y se confirma |
 | El inbox dice que el evento está completado | Se confirma como duplicado |
-| El inbox dice que otro proceso lo tiene | Se reencola tras 25 a 250 ms |
+| El inbox dice que otro proceso lo tiene | Se reencola tras 25 a 250 ms, o se retiene hasta que el lease queda libre cuando reencolar gastaría un intento |
 | Fallo, quedan intentos, con `retryQueue` | Se rechaza, para que RabbitMQ lo mueva a la cola de reintentos |
 | Fallo, sin intentos restantes o sin `retryQueue` | Se envía a la cola de mensajes muertos y se confirma |
 | Lo mismo, sin `deadLetterQueue` | Se confirma y se descarta |
 | Falla la publicación en la cola de mensajes muertos | Se rechaza hacia la cola de reintentos o se reencola |
-| Falla la reclamación en el inbox | Se reencola tras `storeConnectionRetryDelayMs` |
-| Falla la anotación de `DONE` después de que el manejador terminara bien | Se trata como un intento fallido, así que el manejador se ejecuta otra vez |
+| Falla la reclamación en el inbox | Se reencola tras `storeConnectionRetryDelayMs`, o se reintenta con la entrega retenida cuando reencolar gastaría un intento |
+| Falla la anotación de `DONE` después de que el manejador terminara bien | La escritura se reintenta cada `storeConnectionRetryDelayMs` mientras dura el lease. Entretanto el manejador no se ejecuta otra vez. Pasado el lease, o en una parada, la entrega se reencola |
 
 Un cuerpo que no es JSON válido sigue las mismas reglas de reintento y de mensajes muertos. No se ejecuta ningún manejador para él.
 
@@ -47,9 +47,9 @@ Con `retryQueue`, el consumidor declara esto:
 
 ## Intentos
 
-La primera entrega es el intento 1. El número sale de cabeceras que pone RabbitMQ: `x-delivery-count`, `x-acquired-count` y el `count` de la entrada `x-death` de la cola principal con motivo `rejected`. El mayor de ellos, más 1, es el intento. Cabeceras como `x-retry-count` se ignoran.
+La primera entrega es el intento 1. El número sale de cabeceras que pone RabbitMQ: `x-delivery-count` y el `count` de la entrada `x-death` de la cola principal con motivo `rejected`. El mayor de los dos, más 1, es el intento. `x-acquired-count`, que RabbitMQ 4.3 y posteriores también aumentan en un reencolado explícito, no cuenta. Cabeceras como `x-retry-count` se ignoran.
 
 `retryQueue.maxAttempts` (3 por defecto) es el total de intentos. Una entrega con un número mayor va a la cola de mensajes muertos sin ejecutar el manejador. Sin `retryQueue`, un solo fallo es definitivo.
 
-> [!WARNING]
-> Las colas quorum ponen `x-delivery-count` o `x-acquired-count` en los mensajes reencolados. Allí un reencolado también gasta un intento. Un mensaje que espera a un lease ocupado del inbox puede llegar al límite e ir a la cola de mensajes muertos **sin que su manejador se haya ejecutado nunca**. Puede ocurrir tras una parada, un tiempo de procesamiento agotado o una caída. Consulta [Solución de problemas](page:guides/troubleshooting).
+> [!NOTE]
+> En las colas quorum de RabbitMQ 4.2 y anteriores, un reencolado aumenta `x-delivery-count`. Allí, cuando una entrega ya se ha reencolado una vez, el consumidor la mantiene sin confirmar mientras el lease del inbox está ocupado o el inbox no está disponible. Una entrega retenida ocupa un hueco de `prefetch`, como mucho lo que quede de lease o lo que dure la caída. El primer reencolado de un mensaje sigue gastando un intento. Una conexión o un canal que se cierra con entregas sin confirmar también gasta uno.

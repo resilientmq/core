@@ -48,3 +48,5 @@ The automatic pass starts in the constructor and keeps the process alive until y
 The body is `event.payload` as JSON. `messageId` and `type` become AMQP properties, and also the headers `x-message-id` and `x-event-type`. `event.properties` is applied. These headers are added too: `x-resilientmq-service-id`, `x-resilientmq-instance-id` and `x-resilientmq-publication-id`. No `contentType` is set unless you set it.
 
 The routing key of an exchange publication is `event.routingKey`, else `exchange.routingKey`, else `''`.
+
+A publication that fails is sent once more. The connection is replaced first, except when the failure concerns only that message: an unroutable return, a negative confirmation or a payload that cannot be serialized.

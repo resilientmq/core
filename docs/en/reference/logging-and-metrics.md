@@ -41,16 +41,14 @@ Each event has `name` and `timestamp`, and can have `messageId`, `serviceId`, `i
 | `delivery.duplicate` | consumer | The event was completed | |
 | `delivery.lease_busy` | consumer | The lease is held | |
 | `consume.completed` | consumer | Success. Not for `IgnoredEventError` | `messagesProcessed` |
-| `consume.retry_scheduled` | consumer | Retry | `messagesRetried` |
-| `consume.failed` | consumer | Final failure | `messagesFailed` |
+| `consume.retry_scheduled` | consumer | Retry | `messagesRetried`, `processingErrors` |
+| `consume.failed` | consumer | Final failure | `messagesFailed`, `processingErrors` |
 | `consume.dead_lettered` | consumer | Dead letter confirmed | `messagesSentToDLQ` |
 | `publish.confirmed` | publisher | Confirm received | `messagesPublished` |
-| `publish.failed` | publisher | Failure of a claimed outbox event | `processingErrors` |
+| `publish.failed` | publisher | A publication failed | `processingErrors` |
 | `outbox.claimed` | publisher | Once per claimed batch | |
 | `outbox.released` | publisher | Claim released after a failure | |
-| `publish.returned` | none | Declared in the type, never emitted | |
-
-A publication without a store that fails emits no metric. `processingErrors` does not count consumer failures.
+| `publish.returned` | publisher | RabbitMQ returned a publication as unroutable, once per send | |
 
 ## Counters
 

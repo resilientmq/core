@@ -23,13 +23,13 @@ El publicador se conecta en la primera publicación. Cuando una publicación fal
 `stop()` hace esto:
 
 1. Detiene cualquier recuperación.
-2. Aborta la `signal` de cada manejador activo. Esas entregas se reencolan.
+2. Aborta la `signal` de cada manejador activo.
 3. Cancela el consumidor de RabbitMQ.
-4. Espera hasta `shutdownTimeoutMs` (30 s) a que terminen las disposiciones.
+4. Espera a que vuelva cada manejador abortado, libera su lease del inbox y reencola la entrega. Toda la espera está limitada por `shutdownTimeoutMs` (30 s).
 5. Cierra la conexión o la cierra a la fuerza.
 
 > [!IMPORTANT]
-> `stop()` no espera a que vuelva el código de tu manejador. Los manejadores deben vigilar `context.signal` y detenerse. Con un inbox, un evento abortado sigue con lease hasta que pasa `processingLeaseMs`.
+> Los manejadores deben vigilar `context.signal` y detenerse. Un manejador que sigue en ejecución cuando el límite está cerca conserva su lease del inbox hasta que pasa `processingLeaseMs`, y su entrega se reencola.
 
 ## Parada del publicador
 

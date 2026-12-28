@@ -23,13 +23,13 @@ The publisher connects on the first publication. When a publication fails, it cl
 `stop()` does this:
 
 1. Stops any recovery.
-2. Aborts the `signal` of every active handler. Those deliveries are requeued.
+2. Aborts the `signal` of every active handler.
 3. Cancels the RabbitMQ consumer.
-4. Waits up to `shutdownTimeoutMs` (30 s) for dispositions to finish.
+4. Waits for each aborted handler to return, then releases its inbox lease and requeues the delivery. The whole wait is limited by `shutdownTimeoutMs` (30 s).
 5. Closes the connection, or forces it closed.
 
 > [!IMPORTANT]
-> `stop()` does not wait for your handler code to return. Handlers must watch `context.signal` and stop. With an inbox store, an aborted event stays leased until `processingLeaseMs` passes.
+> Handlers must watch `context.signal` and stop. A handler that is still running when the limit is near keeps its inbox lease until `processingLeaseMs` passes, and its delivery is requeued.
 
 ## Publisher shutdown
 

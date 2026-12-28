@@ -18,11 +18,11 @@ No hay `deadLetterQueue`. Añade una.
 
 ## Un reintento ocurre solo pasados varios minutos
 
-Tras un tiempo agotado o un aborto, el lease del inbox se mantiene hasta que pasa `processingLeaseMs` (330 s por defecto). Las reentregas reciben `busy` y se reencolan hasta entonces. Baja `processingTimeoutMs` y `processingLeaseMs`.
+Tras un tiempo agotado, o un aborto que el manejador ignora, el lease del inbox se mantiene hasta que pasa `processingLeaseMs` (330 s por defecto). Las reentregas reciben `busy` hasta entonces. Baja `processingTimeoutMs` y `processingLeaseMs`.
 
 ## Un mensaje llega a la cola de mensajes muertos y el manejador nunca se ejecutó
 
-El error es `Maximum delivery attempts (N) exceeded`. En una cola quorum, los reencolados cuentan como intentos, y un lease ocupado reencola cada 250 ms o menos. Usa una cola clásica o ten presente este caso al leer la cola de mensajes muertos y vuelve a publicar esos mensajes.
+El error es `Maximum delivery attempts (N) exceeded`. En una cola quorum, las reentregas tras una caída o una conexión cerrada cuentan como intentos, y en RabbitMQ 4.2 y anteriores también el primer reencolado de un mensaje. Sube `maxAttempts` si el consumidor se reinicia a menudo y vuelve a publicar esos mensajes. Consulta [Entrega y reintentos](page:concepts/delivery).
 
 ## `Failed to connect to store after 3 attempts`
 
