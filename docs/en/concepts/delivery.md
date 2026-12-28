@@ -6,7 +6,7 @@ order: 10
 
 ## Publication
 
-A publication is sent on a confirm channel, as persistent (`deliveryMode` 2) and `mandatory`. It resolves only when RabbitMQ confirms it. It rejects when RabbitMQ refuses it, returns it as unroutable, or does not answer in `confirmTimeoutMs`.
+A publication is sent on a confirm channel, as `mandatory` and persistent (`deliveryMode` 2, unless `event.properties.deliveryMode` sets another value). It resolves only when RabbitMQ confirms it. It rejects when RabbitMQ refuses it, returns it as unroutable, or does not answer in `confirmTimeoutMs`.
 
 ## Consumption
 

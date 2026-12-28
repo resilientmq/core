@@ -22,7 +22,7 @@ Tras un tiempo agotado, o un aborto que el manejador ignora, el lease del inbox 
 
 ## Un mensaje llega a la cola de mensajes muertos y el manejador nunca se ejecutó
 
-El error es `Maximum delivery attempts (N) exceeded`. En una cola quorum, las reentregas tras una caída o una conexión cerrada cuentan como intentos, y en RabbitMQ 4.2 y anteriores también el primer reencolado de un mensaje. Sube `maxAttempts` si el consumidor se reinicia a menudo y vuelve a publicar esos mensajes. Consulta [Entrega y reintentos](page:concepts/delivery).
+El error es `Maximum delivery attempts (N) exceeded`; un cuerpo que no es JSON también acaba ahí sin ejecutar ningún manejador, con `Malformed JSON: …`. En una cola quorum, las reentregas tras una caída o una conexión cerrada cuentan como intentos, y en RabbitMQ 4.2 y anteriores también el primer reencolado de un mensaje. Sube `maxAttempts` si el consumidor se reinicia a menudo y vuelve a publicar esos mensajes. Consulta [Entrega y reintentos](page:concepts/delivery).
 
 ## `Failed to connect to store after 3 attempts`
 

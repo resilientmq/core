@@ -1,0 +1,57 @@
+{
+  "project": "resilientmq-core",
+  "profile": "essential",
+  "outDir": "docs/en/technical",
+  "docLanguage": "en",
+  "languages": {
+    "en": "docs/en/technical",
+    "es": "docs/es/technical"
+  },
+  "codeRoot": "src",
+  "paths": {
+    "domain": "domain",
+    "requirements": "requirements",
+    "analysis": "analysis",
+    "design": "design",
+    "implementation": "implementation",
+    "quality": "quality"
+  },
+  "useCaseDir": "use-cases",
+  "plantuml": {
+    "url": "http://127.0.0.1:8085",
+    "timeoutMs": 30000
+  },
+  "diagrams": {
+    "language": "plantuml",
+    "outputs": [
+      "svg"
+    ]
+  },
+  "theme": {
+    "preset": "default",
+    "fontSize": 14,
+    "roundCorner": 8
+  },
+  "ids": {
+    "requirement": "RF",
+    "nonFunctional": "RNF",
+    "useCase": "UC",
+    "rule": "RN",
+    "decision": "DEC",
+    "test": "TC"
+  },
+  "targetStack": {
+    "language": "TypeScript",
+    "framework": "",
+    "persistence": "",
+    "testing": "Jest"
+  },
+  "traceTag": "@rup",
+  "language": {
+    "ignore": [
+      "RabbitMQ",
+      "Node.js"
+    ]
+  },
+  "interface": "api"
+}

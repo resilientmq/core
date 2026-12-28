@@ -29,7 +29,7 @@ La identidad del inbox incluye un hash de `serviceId` y del nombre de la cola. S
 
 El lease no se renueva. `processingLeaseMs` debe ser mayor que `processingTimeoutMs`.
 
-Dos casos dejan el evento en `PROCESSING` hasta que vence el lease: un tiempo de procesamiento agotado y un manejador abortado que no vuelve a tiempo. Hasta entonces, las reentregas reciben `busy`. Un manejador que vuelve tras un aborto deja el evento en `RETRY`, así que la siguiente entrega puede reclamarlo.
+Algunos casos dejan el evento en `PROCESSING` hasta que vence el lease: un tiempo de procesamiento agotado cuando quedan intentos, un manejador abortado que no vuelve a tiempo, una publicación fallida en la cola de mensajes muertos y una escritura fallida de `RETRY` o `ERROR`. Hasta entonces, las reentregas reciben `busy`. Un manejador que vuelve tras un aborto deja el evento en `RETRY`, así que la siguiente entrega puede reclamarlo.
 
 ## Outbox
 

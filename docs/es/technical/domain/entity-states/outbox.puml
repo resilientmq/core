@@ -1,0 +1,16 @@
+@startuml
+!theme plain
+hide empty description
+top to bottom direction
+state "PENDING_PUBLICATION" as PendingPublication
+state "reservado" as Claimed
+state "PUBLISHED" as Published
+state "PUBLICATION_ERROR" as PublicationError
+[*] -down-> PendingPublication : publish()
+PendingPublication -down-> Claimed : reserva
+Claimed -down-> Published : confirmado
+Claimed -right-> PublicationError : fallo
+PublicationError -up-> Claimed : reserva
+Claimed -left-> Claimed : lease caducado
+Published -down-> [*]
+@enduml

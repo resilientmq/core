@@ -49,4 +49,4 @@ The body is `event.payload` as JSON. `messageId` and `type` become AMQP properti
 
 The routing key of an exchange publication is `event.routingKey`, else `exchange.routingKey`, else `''`.
 
-A publication that fails is sent once more. The connection is replaced first, except when the failure concerns only that message: an unroutable return, a negative confirmation or a payload that cannot be serialized.
+A send that fails is tried once more. A failure to open the first connection is not retried. The connection is replaced first, except when the failure concerns only that message: an unroutable return, a negative confirmation or a payload that cannot be serialized.

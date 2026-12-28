@@ -1,0 +1,20 @@
+@startuml
+!theme plain
+skinparam linetype polyline
+top to bottom direction
+rectangle "Tu aplicación" as App
+rectangle "ResilientConsumer" as Consumer
+rectangle "ResilientEventPublisher" as Publisher
+rectangle "ResilientEventConsumeProcessor" as Processor
+rectangle "AmqpQueue" as Queue
+interface "EventStore" as Store
+cloud "RabbitMQ" as Rabbit
+App -down-> Consumer
+App -down-> Publisher
+Consumer -down-> Processor
+Consumer -down-> Queue
+Publisher -down-> Queue
+Processor -down-> Store
+Publisher -down-> Store
+Queue -down-> Rabbit
+@enduml

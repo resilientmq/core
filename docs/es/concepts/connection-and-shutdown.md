@@ -16,7 +16,7 @@ La recuperación solo se aplica cuando `start()` ha tenido éxito. Si falla la p
 
 ## Recuperación del publicador
 
-El publicador se conecta en la primera publicación. Cuando una publicación falla, cierra la conexión, vuelve a conectar y lo intenta una vez más. Ocurre con cualquier fallo, incluido un mensaje no enrutable. Las demás publicaciones que esperan confirmación en la misma conexión fallan en ese momento y siguen la misma regla.
+El publicador se conecta en la primera publicación. Cuando falla el envío de un mensaje, cierra la conexión, vuelve a conectar y lo intenta una vez más. Las demás publicaciones que esperan confirmación en la misma conexión fallan en ese momento y siguen la misma regla. Una devolución por no enrutable, una confirmación negativa o un contenido que no se puede serializar afectan solo a ese mensaje: se envía una vez más por la misma conexión.
 
 ## Parada del consumidor
 

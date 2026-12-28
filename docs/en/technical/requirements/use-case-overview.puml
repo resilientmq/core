@@ -1,0 +1,31 @@
+@startuml
+' generated (index); edit the use-case cards, not this file
+!theme plain
+skinparam linetype polyline
+left to right direction
+
+actor "Developer" as A_Developer
+
+rectangle "resilientmq-core" {
+  package "Consumption" {
+    usecase "Consume events" as UC_consumeEvents
+  }
+  package "Publication" {
+    usecase "Publish an event" as UC_publishEvent
+    usecase "Publish pending events" as UC_publishPendingEvents
+  }
+  package "Persistence" {
+    usecase "Write an event store" as UC_writeEventStore
+  }
+  package "Observability" {
+    usecase "Observe the runtime" as UC_observeRuntime
+  }
+}
+
+A_Developer --> UC_consumeEvents
+A_Developer --> UC_publishEvent
+A_Developer --> UC_publishPendingEvents
+A_Developer --> UC_writeEventStore
+A_Developer --> UC_observeRuntime
+
+@enduml

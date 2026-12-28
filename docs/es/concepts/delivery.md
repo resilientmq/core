@@ -6,7 +6,7 @@ order: 10
 
 ## Publicación
 
-Una publicación se envía por un canal con confirmaciones, como persistente (`deliveryMode` 2) y `mandatory`. Solo se resuelve cuando RabbitMQ la confirma. Rechaza cuando RabbitMQ la niega, la devuelve como no enrutable o no responde en `confirmTimeoutMs`.
+Una publicación se envía por un canal con confirmaciones, como `mandatory` y persistente (`deliveryMode` 2, salvo que `event.properties.deliveryMode` indique otro valor). Solo se resuelve cuando RabbitMQ la confirma. Rechaza cuando RabbitMQ la niega, la devuelve como no enrutable o no responde en `confirmTimeoutMs`.
 
 ## Consumo
 

@@ -49,4 +49,4 @@ El cuerpo es `event.payload` como JSON. `messageId` y `type` pasan a ser propied
 
 La clave de enrutamiento de una publicación a un exchange es `event.routingKey`; si no, `exchange.routingKey`; si no, `''`.
 
-Una publicación que falla se envía una vez más. Antes se sustituye la conexión, salvo cuando el fallo afecta solo a ese mensaje: una devolución por no enrutable, una confirmación negativa o un cuerpo que no se puede serializar.
+Un envío que falla se intenta una vez más. Un fallo al abrir la primera conexión no se reintenta. Antes se sustituye la conexión, salvo cuando el fallo afecta solo a ese mensaje: una devolución por no enrutable, una confirmación negativa o un cuerpo que no se puede serializar.
