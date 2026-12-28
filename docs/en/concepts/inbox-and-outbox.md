@@ -29,7 +29,7 @@ The inbox identity includes a hash of `serviceId` and the queue name. When `serv
 
 The lease is not renewed. `processingLeaseMs` must be larger than `processingTimeoutMs`.
 
-Two cases keep the event in `PROCESSING` until the lease expires: a processing timeout, and an aborted handler that does not return in time. Until then, redeliveries get `busy`. A handler that returns after an abort leaves the event in `RETRY`, so the next delivery can claim it.
+Some cases keep the event in `PROCESSING` until the lease expires: a processing timeout with attempts left, an aborted handler that does not return in time, a dead-letter publication that fails, and a write of `RETRY` or `ERROR` that fails. Until then, redeliveries get `busy`. A handler that returns after an abort leaves the event in `RETRY`, so the next delivery can claim it.
 
 ## Outbox
 

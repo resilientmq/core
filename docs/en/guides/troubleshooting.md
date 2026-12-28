@@ -22,7 +22,7 @@ After a timeout, or an abort that the handler ignores, the inbox lease stays unt
 
 ## A message reaches the dead-letter queue and the handler never ran
 
-The error is `Maximum delivery attempts (N) exceeded`. Redeliveries after a crash or a closed connection count as attempts on a quorum queue, and on RabbitMQ 4.2 and older so does the first requeue of a message. Raise `maxAttempts` if the consumer restarts often, then publish those messages again. See [Delivery and retries](page:concepts/delivery).
+The error is `Maximum delivery attempts (N) exceeded`; a body that is not JSON also ends there without a handler, with `Malformed JSON: …`. Redeliveries after a crash or a closed connection count as attempts on a quorum queue, and on RabbitMQ 4.2 and older so does the first requeue of a message. Raise `maxAttempts` if the consumer restarts often, then publish those messages again. See [Delivery and retries](page:concepts/delivery).
 
 ## `Failed to connect to store after 3 attempts`
 

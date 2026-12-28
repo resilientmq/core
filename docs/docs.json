@@ -1,5 +1,14 @@
 {
   "kind": "package",
+  "standard": {
+    "external": [
+      "technical"
+    ],
+    "paths": {
+      "reference/api": "reference/publisher",
+      "reference/configuration": "reference/consumer"
+    }
+  },
   "slug": "resilientmq-core",
   "title": {
     "en": "ResilientMQ Core",

@@ -8,11 +8,12 @@ npm install @resilientmq/core
 
 ## Documentation
 
-- [Documentation](docs/en/index.md) ([Spanish](docs/es/index.md))
-- [First use](docs/en/getting-started/first-use.md)
-- [A full example](docs/en/guides/full-example.md)
-- [Reference: consumer](docs/en/reference/consumer.md) and [publisher](docs/en/reference/publisher.md)
-- [Troubleshooting](docs/en/guides/troubleshooting.md)
+- [Documentation](https://docs.didactika.org/en/packages/resilientmq-core/) ([Spanish](https://docs.didactika.org/es/packages/resilientmq-core/))
+- [First use](https://docs.didactika.org/en/packages/resilientmq-core/getting-started/first-use/)
+- [A full example](https://docs.didactika.org/en/packages/resilientmq-core/guides/full-example/)
+- Reference: [consumer](https://docs.didactika.org/en/packages/resilientmq-core/reference/consumer/) and [publisher](https://docs.didactika.org/en/packages/resilientmq-core/reference/publisher/)
+- [Troubleshooting](https://docs.didactika.org/en/packages/resilientmq-core/guides/troubleshooting/)
+- [Technical documentation](https://docs.didactika.org/en/packages/resilientmq-core/technical/)
 - [Changelog](CHANGELOG.md)
 
 ## Connectors

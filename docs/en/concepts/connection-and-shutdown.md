@@ -16,7 +16,7 @@ Recovery only applies after `start()` has succeeded. If the first connection fai
 
 ## Publisher recovery
 
-The publisher connects on the first publication. When a publication fails, it closes the connection, connects again and tries once more. This happens for any failure, including an unroutable message. Other publications that wait for a confirm on the same connection fail at that moment and follow the same rule.
+The publisher connects on the first publication. When sending a message fails, it closes the connection, connects again and tries once more. Other publications that wait for a confirm on the same connection fail at that moment and follow the same rule. An unroutable return, a negative confirmation or a payload that cannot be serialized concern only that message: it is sent once more on the same connection.
 
 ## Consumer shutdown
 

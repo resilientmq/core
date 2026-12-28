@@ -1,0 +1,36 @@
+@startuml
+!theme plain
+hide circle
+skinparam linetype polyline
+top to bottom direction
+class "Event" as Event {
+  messageId
+  type
+  payload
+}
+class "Delivery" as Delivery {
+  attempt
+  redelivered
+}
+class "Inbox record" as Inbox {
+  status
+}
+class "Outbox record" as Outbox {
+  status
+  nextAttemptAt
+}
+class "Lease" as Lease {
+  fencingToken
+  leaseExpiresAt
+}
+class "Owner" as Owner {
+  serviceId
+  instanceId
+}
+Event "1" -down- "0..*" Delivery
+Event "1" -down- "0..*" Inbox : per service
+Event "1" -down- "0..1" Outbox
+Inbox "1" -down- "0..1" Lease
+Outbox "1" -down- "0..1" Lease
+Lease "0..*" -down- "1" Owner
+@enduml
