@@ -11,7 +11,7 @@ Implement `ConsumerEventStore` for the inbox and `PublisherEventStore` or `Distr
 | `claimConsumeEvent` | Insert the event, or take an expired or retryable lease, atomically. Return `completed` for `DONE` and `ERROR`, and `busy` for a live lease |
 | `transitionConsumeEvent` | Change the row only while `serviceId`, `instanceId` and `fencingToken` still own it. Return `false` otherwise |
 | `saveEventIfNotExists` | Insert once per identity. Return `false` when it exists |
-| `claimPublishEvent` | Take one pending, failed or expired event. Return `null` when you cannot |
+| `claimPublishEvent` | Take one pending, failed or expired event, and return it in the claim as stored. Return `null` when you cannot |
 | `claimPendingEvents` | Take up to `limit` events that no other replica gets |
 | `completePublishedEvent` | Mark `PUBLISHED` only for the current claim |
 | `releasePublishEvent` | Mark `PUBLICATION_ERROR` and keep `nextAttemptAt`, only for the current claim |

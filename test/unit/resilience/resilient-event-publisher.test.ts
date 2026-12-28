@@ -92,6 +92,36 @@ describe('ResilientEventPublisher confirmed publishing', () => {
         expect(library.getPublishedMessages('orders')).toHaveLength(1);
     });
 
+    it('sends the content stored first for an identity, not the one published again', async () => {
+        const store = new EventStoreMock();
+        const publisher = track(new ResilientEventPublisher({connection: 'amqp://localhost', queue: 'orders', store}));
+        await publisher.publish({messageId: 'order', payload: {total: 1}}, {storeOnly: true});
+
+        await publisher.publish({messageId: 'order', payload: {total: 2}});
+
+        const published = library.getPublishedMessages('orders');
+        expect(published).toHaveLength(1);
+        expect(JSON.parse(published[0].content.toString())).toEqual({total: 1});
+    });
+
+    it('sends the given event when the claim of the store holds only the lease', async () => {
+        const store = new EventStoreMock();
+        const claim = store.claimPublishEvent.bind(store);
+        jest.spyOn(store, 'claimPublishEvent').mockImplementation(async request => {
+            const acquired = await claim(request);
+            return acquired && {fencingToken: acquired.fencingToken, leaseExpiresAt: acquired.leaseExpiresAt} as never;
+        });
+        const publisher = track(new ResilientEventPublisher({connection: 'amqp://localhost', queue: 'orders', store}));
+
+        await publisher.publish({messageId: 'lease-only', payload: {total: 3}});
+
+        const published = library.getPublishedMessages('orders');
+        expect(published).toHaveLength(1);
+        expect(JSON.parse(published[0].content.toString())).toEqual({total: 3});
+        expect((await store.getEvent({messageId: 'lease-only', payload: null}))?.status)
+            .toBe(EventPublishStatus.PUBLISHED);
+    });
+
     it('releases a failed atomic claim as PENDING instead of writing a terminal error', async () => {
         const store = new EventStoreMock();
         const publisher = track(new ResilientEventPublisher({connection: 'amqp://localhost', queue: 'orders', store}));

@@ -11,7 +11,7 @@ Implementa `ConsumerEventStore` para el inbox y `PublisherEventStore` o `Distrib
 | `claimConsumeEvent` | Insertar el evento, o tomar un lease vencido o reintentable, de forma atómica. Devolver `completed` para `DONE` y `ERROR`, y `busy` para un lease vivo |
 | `transitionConsumeEvent` | Cambiar la fila solo mientras `serviceId`, `instanceId` y `fencingToken` la sigan poseyendo. Devolver `false` en otro caso |
 | `saveEventIfNotExists` | Insertar una vez por identidad. Devolver `false` si ya existe |
-| `claimPublishEvent` | Tomar un evento pendiente, fallido o vencido. Devolver `null` si no se puede |
+| `claimPublishEvent` | Tomar un evento pendiente, fallido o vencido, y devolverlo en el claim tal como está guardado. Devolver `null` si no se puede |
 | `claimPendingEvents` | Tomar hasta `limit` eventos que ninguna otra réplica reciba |
 | `completePublishedEvent` | Marcar `PUBLISHED` solo para la reclamación vigente |
 | `releasePublishEvent` | Marcar `PUBLICATION_ERROR` y guardar `nextAttemptAt`, solo para la reclamación vigente |

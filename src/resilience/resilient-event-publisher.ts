@@ -55,7 +55,11 @@ export class ResilientEventPublisher {
     /** Returns the optional in-process aggregate snapshot. */
     getMetrics(): ResilientMQMetrics | undefined { return this.metrics?.getSnapshot(); }
 
-    /** Enqueues an event idempotently and optionally publishes its acquired outbox claim. */
+    /**
+     * Enqueues an event idempotently and optionally publishes its acquired outbox claim. What is sent
+     * is the event of the claim, as the store holds it, so the first content saved under an identity
+     * wins. A claim without an event sends the given one.
+     */
     async publish(event: EventMessage, options: {storeOnly?: boolean} = {}): Promise<void> {
         if (this.stopping) throw new Error('[Publisher] Cannot publish while disconnecting');
         const store = this.config.store;
@@ -93,7 +97,7 @@ export class ResilientEventPublisher {
             now: Date.now()
         });
         if (!claim) return;
-        await this.publishClaim(claim);
+        await this.publishClaim({...claim, event: claim.event ?? pendingEvent});
     }
 
     /**

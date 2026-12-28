@@ -49,5 +49,7 @@ Una publicación fallida queda en el almacén y `publish()` rechaza. En modo ins
 
 El `messageId` es la identidad del evento. Usa uno estable, para que una petición repetida no añada un segundo evento.
 
+Gana el primer contenido guardado con un `messageId`. Si publicas otra vez el mismo `messageId` mientras está pendiente, se envía el evento guardado, no el nuevo. Los conectores lo hacen así desde `@resilientmq/mongoose-connector` 3.1.1 y `@resilientmq/prisma-connector` 0.1.5. Un almacén propio tiene que devolver en el claim el evento guardado; si el claim no trae evento, el publicador envía el que le diste.
+
 > [!WARNING]
 > La pasada de pendientes de los conectores reclama todos los eventos pendientes de su tabla o colección, los haya guardado el publicador que sea, y los envía a su propia cola o exchange. Los publicadores con destinos distintos necesitan almacenamiento separado: otro `modelName` en Mongoose, otro `namespace` en Prisma.

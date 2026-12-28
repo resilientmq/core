@@ -109,6 +109,6 @@ state "writeEventStore" as writeEventStore {
 
 | Prueba | Cubre | Ubicación | Resultado |
 | --- | --- | --- | --- |
-| TC-016 Se rechaza un store sin métodos atómicos | A1 | `test/unit/resilience/resilient-event-publisher.test.ts:168` | superada |
+| TC-016 Se rechaza un store sin métodos atómicos | A1 | `test/unit/resilience/resilient-event-publisher.test.ts:198` | superada |
 | TC-017 La lectura de salud tiene un límite | A2 | `test/unit/resilience/resilient-consumer.test.ts:68` | superada |
 | TC-018 Perder el fencing devuelve a la cola | A3 | `test/unit/resilience/resilient-event-consume-processor.test.ts:118` | superada |

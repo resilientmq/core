@@ -23,7 +23,7 @@ Objetivo: enviar un evento y saber que RabbitMQ lo tiene, o guardarlo en el outb
 | --- | --- |
 | Actor | Desarrollador |
 | Nivel | Objetivo de usuario |
-| Evidencia | `src/resilience/resilient-event-publisher.ts:59`, `src/resilience/resilient-event-publisher.ts:265` |
+| Evidencia | `src/resilience/resilient-event-publisher.ts:63`, `src/resilience/resilient-event-publisher.ts:269` |
 
 ## Precondiciones
 
@@ -132,10 +132,10 @@ end
 
 | Elemento | Ubicación | Verificado |
 | --- | --- | --- |
-| `publish` | `src/resilience/resilient-event-publisher.ts:59` | leído |
-| `publishClaim` | `src/resilience/resilient-event-publisher.ts:220` | leído |
-| `publishConfirmed` | `src/resilience/resilient-event-publisher.ts:265` | leído |
-| `leavesChannelUsable` | `src/resilience/resilient-event-publisher.ts:324` | leído |
+| `publish` | `src/resilience/resilient-event-publisher.ts:63` | leído |
+| `publishClaim` | `src/resilience/resilient-event-publisher.ts:224` | leído |
+| `publishConfirmed` | `src/resilience/resilient-event-publisher.ts:269` | leído |
+| `leavesChannelUsable` | `src/resilience/resilient-event-publisher.ts:328` | leído |
 | `publishRaw` | `src/broker/amqp-queue.ts:115` | leído |
 
 ## Pruebas
@@ -144,6 +144,6 @@ end
 | --- | --- | --- | --- |
 | TC-007 Se exige un destino | A1 | `test/unit/resilience/resilient-event-publisher.test.ts:22` | superada |
 | TC-008 Una identidad publicada no se reenvía | A2 | `test/unit/resilience/resilient-event-publisher.test.ts:86` | superada |
-| TC-009 `storeOnly` necesita store | A3 | `test/unit/resilience/resilient-event-publisher.test.ts:151` | superada |
+| TC-009 `storeOnly` necesita store | A3 | `test/unit/resilience/resilient-event-publisher.test.ts:181` | superada |
 | TC-010 Reserva y cierre | A4 | `test/unit/resilience/resilient-event-publisher.test.ts:73` | superada |
-| TC-011 Una reserva fallida se libera | A5 | `test/unit/resilience/resilient-event-publisher.test.ts:95` | superada |
+| TC-011 Una reserva fallida se libera | A5 | `test/unit/resilience/resilient-event-publisher.test.ts:125` | superada |

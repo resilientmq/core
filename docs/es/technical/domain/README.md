@@ -25,7 +25,7 @@ El nombre del estado reservado lo elige el store.
 
 | ID | Regla | Entidades | Fuente |
 | --- | --- | --- | --- |
-| RN-001 | La entrega es al menos una vez: un handler puede volver a ejecutarse y una fila del outbox puede volver a publicarse | Evento | `src/resilience/resilient-event-publisher.ts:220` |
+| RN-001 | La entrega es al menos una vez: un handler puede volver a ejecutarse y una fila del outbox puede volver a publicarse | Evento | `src/resilience/resilient-event-publisher.ts:224` |
 | RN-002 | Con store, la entrega se confirma después de escribir `DONE` o `ERROR` | Entrega, Registro de inbox | `src/resilience/resilient-event-consume-processor.ts:345` |
 | RN-003 | Con cola de mensajes muertos, RabbitMQ confirma el mensaje muerto antes de confirmar el original | Entrega | `src/resilience/resilient-event-consume-processor.ts:503` |
 | RN-004 | Solo el token de fencing vigente puede escribir el resultado de una reserva | Lease | `src/types/resilience/event-store.ts:139` |

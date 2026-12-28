@@ -1,3 +1,10 @@
+# [3.0.5] - 2026-12-28
+
+### Fixed
+
+- Send the content stored first when a pending identity is published again. A
+  claim without an event still sends the given one.
+
 # [3.0.4] - 2026-12-28
 
 ### Fixed
