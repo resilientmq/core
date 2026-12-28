@@ -35,7 +35,7 @@ Hace falta al menos `queue` o `exchange`.
 | Miembro | Descripción |
 |---|---|
 | `publish(event, {storeOnly?})` | Publica o guarda el evento. Consulta [Publicar con un outbox](page:guides/publish-with-an-outbox). `storeOnly` sin almacén lanza un error |
-| `processPendingEvents(options?)` | Reclama y publica pendientes hasta que un lote no esté lleno. Opciones: `batchSize`, `maxPublishesPerSecond`, `maxConcurrentPublishes`. Una llamada durante una pasada devuelve esa pasada. Las publicaciones fallidas se registran, no se lanzan |
+| `processPendingEvents(options?)` | Reclama y publica pendientes hasta que un lote no esté lleno. Opciones: `batchSize`, `maxPublishesPerSecond`, `maxConcurrentPublishes`. Una reclamación a cuyo lease le queda menos de `confirmTimeoutMs` en su turno no se envía y queda para una reclamación posterior. Una llamada durante una pasada devuelve esa pasada. Las publicaciones fallidas se registran, no se lanzan |
 | `disconnect()` | Vacía y cierra. Se puede volver a publicar después, pero la pasada automática no se reinicia |
 | `stopPendingEventsCheck()` | Detiene la pasada automática |
 | `isConnected()` | Si el canal de confirmaciones está abierto |

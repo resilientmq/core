@@ -35,7 +35,7 @@ At least one of `queue` and `exchange` is required.
 | Member | Description |
 |---|---|
 | `publish(event, {storeOnly?})` | Publishes or saves the event. See [Publish with an outbox](page:guides/publish-with-an-outbox). `storeOnly` without a store throws |
-| `processPendingEvents(options?)` | Claims and publishes pending events until a batch is not full. Options: `batchSize`, `maxPublishesPerSecond`, `maxConcurrentPublishes`. A call during a pass returns that pass. Failed publications are logged, not thrown |
+| `processPendingEvents(options?)` | Claims and publishes pending events until a batch is not full. Options: `batchSize`, `maxPublishesPerSecond`, `maxConcurrentPublishes`. A claim with less than `confirmTimeoutMs` of lease left at its turn is not sent and stays for a later claim. A call during a pass returns that pass. Failed publications are logged, not thrown |
 | `disconnect()` | Drains and closes. You can publish again later, but the automatic pass does not restart |
 | `stopPendingEventsCheck()` | Stops the automatic pass |
 | `isConnected()` | Whether the confirm channel is open |

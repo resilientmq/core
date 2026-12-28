@@ -41,7 +41,7 @@ export async function publishLater(store: DistributedPublisherEventStore): Promi
 | `store`, `publish(event, {storeOnly: true})` | Solo guarda |
 | `store`, `instantPublish: false` | Solo guarda |
 
-Con un almacén, `publish()` puede resolverse sin publicar: el evento ya está publicado, otro proceso tiene la reclamación o aún no ha pasado su espera de reintento.
+Con un almacén, `publish()` puede resolverse sin publicar: el evento ya está publicado, otro proceso tiene la reclamación o aún no ha pasado su espera de reintento, o a la reclamación le queda menos de `confirmTimeoutMs` de lease cuando se libera un hueco de publicación.
 
 Una publicación fallida queda en el almacén y `publish()` rechaza. En modo instantáneo nada la reintenta solo. Llama a `processPendingEvents()` periódicamente o usa el modo diferido.
 

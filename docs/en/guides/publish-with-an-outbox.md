@@ -41,7 +41,7 @@ export async function publishLater(store: DistributedPublisherEventStore): Promi
 | `store`, `publish(event, {storeOnly: true})` | Saves only |
 | `store`, `instantPublish: false` | Saves only |
 
-With a store, `publish()` can resolve without publishing: the event is already published, or another process holds the claim, or its retry delay has not passed.
+With a store, `publish()` can resolve without publishing: the event is already published, or another process holds the claim, or its retry delay has not passed, or the claim has less than `confirmTimeoutMs` of lease left when a publication slot is free.
 
 A failed publication stays in the store and `publish()` rejects. In instant mode nothing retries it by itself. Call `processPendingEvents()` on a schedule, or use the deferred mode.
 

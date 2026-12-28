@@ -131,6 +131,32 @@ describe('AmqpQueue confirmed transport', () => {
         expect(listener).toHaveBeenCalledWith(expect.objectContaining({source: 'channel'}));
     });
 
+    it('treats a consumer cancelled by the broker as a lost channel', async () => {
+        await queue.connect();
+        const listener = jest.fn();
+        queue.onDisconnect(listener);
+        await queue.consumeRaw('orders', async () => 'ack');
+        const channel = queue.channel as unknown as MockChannel;
+        channel.simulateCancel('orders');
+        expect(queue.closed).toBe(true);
+        expect(listener).toHaveBeenCalledWith(expect.objectContaining({
+            source: 'channel',
+            error: expect.objectContaining({message: expect.stringContaining('cancelled')})
+        }));
+    });
+
+    it('ignores a broker cancellation while consumers are being cancelled', async () => {
+        await queue.connect();
+        const listener = jest.fn();
+        queue.onDisconnect(listener);
+        await queue.consumeRaw('orders', async () => 'ack');
+        const channel = queue.channel as unknown as MockChannel;
+        await queue.cancelAllConsumers();
+        channel.simulateCancel('orders');
+        expect(queue.closed).toBe(false);
+        expect(listener).not.toHaveBeenCalled();
+    });
+
     it('cancels consumers before closing the channel', async () => {
         await queue.connect();
         await queue.consumeRaw('orders', async () => 'ack');

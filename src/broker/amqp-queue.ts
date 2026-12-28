@@ -30,6 +30,7 @@ export class AmqpQueue implements MessageQueue {
     private _processingMessages = 0;
     private _pendingAcks = 0;
     private closing = false;
+    private cancelling = false;
     public closed = true;
 
     constructor(private readonly connConfig: string | Options.Connect) {}
@@ -63,6 +64,7 @@ export class AmqpQueue implements MessageQueue {
 
         this._prefetchCount = prefetch;
         this.closing = false;
+        this.cancelling = false;
         this.exchangeAssertions.clear();
         this.drainGate = undefined;
 
@@ -226,14 +228,21 @@ export class AmqpQueue implements MessageQueue {
         });
     }
 
-    /** Consumes raw messages and applies an explicit disposition. */
+    /**
+     * Consumes raw messages and applies an explicit disposition. A cancellation by the broker is
+     * reported to the disconnect listeners as a channel loss.
+     */
     async consumeRaw(
         queue: string,
         onMessage: (delivery: RawMessageDelivery) => Promise<DeliveryDisposition>
     ): Promise<void> {
         const channel = this.channel;
+        this.cancelling = false;
         const {consumerTag} = await channel.consume(queue, async (message) => {
-            if (!message) return;
+            if (!message) {
+                this.handleCancellation(queue);
+                return;
+            }
 
             this._processingMessages++;
             let disposition: DeliveryDisposition = 'requeue';
@@ -276,6 +285,7 @@ export class AmqpQueue implements MessageQueue {
         const channel = this._channel;
         if (!channel) return;
 
+        this.cancelling = true;
         const tags = Array.from(this.consumerTags.values());
         this.consumerTags.clear();
         await Promise.all(tags.map(async (tag) => {
@@ -365,6 +375,11 @@ export class AmqpQueue implements MessageQueue {
             channel.once('drain', onDrain);
             channel.once('close', onClose);
         });
+    }
+
+    private handleCancellation(queue: string): void {
+        if (this.closing || this.cancelling) return;
+        this.handleDisconnect('channel', new Error(`[AMQP] Consumer of ${queue} was cancelled by the broker`));
     }
 
     private handleDisconnect(source: MessageQueueDisconnect['source'], error?: Error): void {

@@ -18,7 +18,7 @@ Before the handler runs, the consumer claims the event. The claim has three resu
 |---|---|---|
 | (new) | `PROCESSING` | The claim inserts the event |
 | `PROCESSING` | `DONE` | The handler succeeds |
-| `PROCESSING` | `RETRY` | The handler fails and attempts are left |
+| `PROCESSING` | `RETRY` | The handler fails and attempts are left, or the dead-letter publication fails |
 | `PROCESSING` | `ERROR` | The failure is final, after the dead-letter publication is confirmed |
 | `RETRY` | `PROCESSING` | The next delivery claims it |
 | `PROCESSING` | `PROCESSING` | Another process claims it after the lease expires |
@@ -29,7 +29,7 @@ The inbox identity includes a hash of `serviceId` and the queue name. When `serv
 
 The lease is not renewed. `processingLeaseMs` must be larger than `processingTimeoutMs`.
 
-Some cases keep the event in `PROCESSING` until the lease expires: a processing timeout with attempts left, an aborted handler that does not return in time, a dead-letter publication that fails, and a write of `RETRY` or `ERROR` that fails. Until then, redeliveries get `busy`. A handler that returns after an abort leaves the event in `RETRY`, so the next delivery can claim it.
+Some cases keep the event in `PROCESSING` until the lease expires: a processing timeout with attempts left, an aborted handler that does not return in time, and a write of `RETRY` or `ERROR` that fails. Until then, redeliveries get `busy`. A handler that returns after an abort leaves the event in `RETRY`, so the next delivery can claim it.
 
 ## Outbox
 
@@ -40,6 +40,8 @@ Some cases keep the event in `PROCESSING` until the lease expires: a processing 
 | claimed | `PUBLISHED` | RabbitMQ confirms and the publisher still owns the claim |
 | claimed | `PUBLICATION_ERROR` | The publication fails. It can be claimed again after `outboxRetryDelayMs` |
 | claimed | claimed | Another publisher takes it after the lease expires |
+
+A pending pass does not send a claim whose lease has less than `confirmTimeoutMs` left when its turn comes. That row stays claimed until the lease expires, and is then claimed again.
 
 The name of the claimed state is chosen by the store. The connectors use `PUBLISHING`.
 

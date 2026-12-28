@@ -304,6 +304,11 @@ export class MockChannel {
         return { consumerTag: `consumer-${queue}` };
     }
 
+    /** Delivers the null message RabbitMQ sends when it cancels a consumer. */
+    simulateCancel(queue: string): void {
+        this.consumers.get(queue)?.(null);
+    }
+
     async cancel(consumerTag: string): Promise<void> {
         // In mock, we don't need to track consumer tags
     }

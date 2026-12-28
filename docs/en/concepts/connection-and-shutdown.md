@@ -10,7 +10,7 @@ The library sets an AMQP heartbeat of 10 seconds when the URI or the options do 
 
 ## Consumer recovery
 
-When the connection or the channel closes, the consumer aborts the active handlers, discards the old connection and connects again. It declares the queues again. The delay starts at `reconnectDelayMs` (250 ms), doubles after each failure up to `reconnectMaxDelayMs` (30 s), and varies by 20 % at random.
+When the connection or the channel closes, or RabbitMQ cancels the consumer (for example because its queue was deleted), the consumer aborts the active handlers, discards the old connection and connects again. It declares the queues again. The delay starts at `reconnectDelayMs` (250 ms), doubles after each failure up to `reconnectMaxDelayMs` (30 s), and varies by 20 % at random.
 
 Recovery only applies after `start()` has succeeded. If the first connection fails, `start()` rejects.
 

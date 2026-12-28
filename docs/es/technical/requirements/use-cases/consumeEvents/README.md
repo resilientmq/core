@@ -51,9 +51,9 @@ Objetivo: atender cada mensaje de una cola, con reintentos diferidos y cola de m
 | A1 | 1 | Configuración no válida | El constructor lanza un error | Termina |
 | A2 | 2 | Falla la comprobación del store o la primera conexión | `start()` se rechaza | Termina |
 | A3 | 3 | El handler falla o agota su tiempo, quedan intentos y hay cola de reintentos | Registra `RETRY` (no tras agotar el tiempo) y rechaza hacia la cola de reintentos | Paso 3 |
-| A4 | 3 | El fallo es definitivo | Publica el mensaje muerto, registra `ERROR` y confirma | Paso 3 |
+| A4 | 3 | El fallo es definitivo | Publica el mensaje muerto, registra `ERROR` y confirma. Si la publicación falla, libera la reserva y rechaza o reencola | Paso 3 |
 | A5 | 3 | El evento está completado o reservado por otro proceso | Confirma el duplicado, o retiene o devuelve la entrega a la cola | Paso 3 |
-| A6 | 3 | Se cierra la conexión o el canal | Aborta los handlers y reconecta con una espera creciente | Paso 3 |
+| A6 | 3 | Se cierra la conexión o el canal, o RabbitMQ cancela el consumidor | Aborta los handlers y reconecta con una espera creciente | Paso 3 |
 
 Reglas: RN-001, RN-002, RN-003, RN-005, RN-006.
 
@@ -135,7 +135,7 @@ else acquired
   end
 end
 C -> R : destino
-R -> C : canal cerrado (A6)
+R -> C : canal cerrado o consumidor cancelado (A6)
 @enduml
 ```
 
@@ -169,3 +169,5 @@ R -> C : canal cerrado (A6)
 | TC-004 Mensaje muerto antes de confirmar | A4 | `test/unit/resilience/resilient-event-consume-processor.test.ts:137` | superada |
 | TC-005 Un lease vigente retrasa la entrega | A5 | `test/unit/resilience/resilient-event-consume-processor.test.ts:63` | superada |
 | TC-006 Recuperación tras un error de conexión | A6 | `test/unit/resilience/resilient-consumer.test.ts:79` | superada |
+| TC-022 Un consumidor cancelado es un canal perdido | A6 | `test/unit/broker/amqp-queue.test.ts:134` | superada |
+| TC-023 Un mensaje muerto fallido libera la reserva | A4 | `test/unit/resilience/resilient-event-consume-processor.test.ts:158` | superada |

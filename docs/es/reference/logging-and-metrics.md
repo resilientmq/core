@@ -36,7 +36,7 @@ Cada evento tiene `name` y `timestamp`, y puede tener `messageId`, `serviceId`, 
 | Nombre | Lo emite | Cuándo | Contador |
 |---|---|---|---|
 | `broker.connected` | ambos | Conectado | |
-| `broker.disconnected` | ambos | Conexión o canal perdidos | |
+| `broker.disconnected` | ambos | Conexión o canal perdidos, o consumidor cancelado por RabbitMQ | |
 | `delivery.received` | consumidor | Cada entrega | `messagesReceived` |
 | `delivery.duplicate` | consumidor | El evento estaba completado | |
 | `delivery.lease_busy` | consumidor | El lease está ocupado | |

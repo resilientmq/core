@@ -21,6 +21,7 @@ Los constructores lanzan un `Error` que empieza por `[Consumer] Configuration er
 | `[AMQP] Publisher confirm timeout must be positive` | `confirmTimeoutMs` no válido |
 | `[AMQP] Channel drain timed out after Nms` / `[AMQP] Channel closed while waiting for drain` | Contrapresión |
 | `[AMQP] … closed before publication completed` | Conexión o canal perdidos |
+| `[AMQP] Consumer of … was cancelled by the broker` | RabbitMQ canceló el consumidor, por ejemplo porque se borró su cola. Se registra y se trata como una pérdida del canal |
 | `[AMQP] Transport force-closed before publication completed` | Cierre forzado |
 | `[Publisher] Cannot publish while disconnecting` | `publish()` durante `disconnect()` |
 | `[Publisher] Publication cancelled by disconnect` | La publicación esperaba un hueco |

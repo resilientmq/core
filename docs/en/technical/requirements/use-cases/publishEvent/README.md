@@ -23,7 +23,7 @@ Goal: send one event and know that RabbitMQ has it, or keep it in the outbox.
 | --- | --- |
 | Actor | Developer |
 | Level | User goal |
-| Evidence | `src/resilience/resilient-event-publisher.ts:59`, `src/resilience/resilient-event-publisher.ts:252` |
+| Evidence | `src/resilience/resilient-event-publisher.ts:59`, `src/resilience/resilient-event-publisher.ts:265` |
 
 ## Preconditions
 
@@ -49,7 +49,7 @@ Goal: send one event and know that RabbitMQ has it, or keep it in the outbox.
 | A1 | 1 | Invalid configuration | The constructor throws | Ends |
 | A2 | 2 | The identity is already published | Resolves without publishing | Step 3 |
 | A3 | 2 | `storeOnly` or `instantPublish: false` | Saves only | Step 3 |
-| A4 | 2 | The claim is not obtained | Resolves without publishing | Step 3 |
+| A4 | 2 | The claim is not obtained, or has less than `confirmTimeoutMs` of lease left when it can be sent | Resolves without publishing | Step 3 |
 | A5 | 2 | The send fails twice, or the connection cannot be opened | Releases the claim and rejects | Step 3 |
 
 Rules: RN-001, RN-005, RN-007.
@@ -133,10 +133,10 @@ end
 | Element | Location | Verified |
 | --- | --- | --- |
 | `publish` | `src/resilience/resilient-event-publisher.ts:59` | read |
-| `publishClaim` | `src/resilience/resilient-event-publisher.ts:209` | read |
-| `publishConfirmed` | `src/resilience/resilient-event-publisher.ts:252` | read |
-| `leavesChannelUsable` | `src/resilience/resilient-event-publisher.ts:304` | read |
-| `publishRaw` | `src/broker/amqp-queue.ts:113` | read |
+| `publishClaim` | `src/resilience/resilient-event-publisher.ts:220` | read |
+| `publishConfirmed` | `src/resilience/resilient-event-publisher.ts:265` | read |
+| `leavesChannelUsable` | `src/resilience/resilient-event-publisher.ts:324` | read |
+| `publishRaw` | `src/broker/amqp-queue.ts:115` | read |
 
 ## Tests
 
