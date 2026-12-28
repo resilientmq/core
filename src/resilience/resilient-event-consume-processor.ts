@@ -544,6 +544,8 @@ export class ResilientEventConsumeProcessor {
                     `[Consumer] Failed to confirm dead-letter publication message_id=${event.messageId} event_type=${event.type ?? 'unknown'} attempt=${attempt} queue=${deadLetterQueue.queue}`,
                     publishError
                 );
+                await this.release(event, claim);
+                if (this.config.store && !this.config.retryQueue) await this.sleep(this.storeRetryDelayMs());
                 return this.retryDisposition();
             }
         }

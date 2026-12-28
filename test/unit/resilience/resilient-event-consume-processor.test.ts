@@ -163,7 +163,7 @@ describe('ResilientEventConsumeProcessor', () => {
             headers: {'x-death': [{queue: 'main', reason: 'rejected', count: 2}]}
         }));
         expect(result).toBe('reject');
-        expect((await store.getEvent({messageId: 'safe', payload: null}))?.status).toBe(EventConsumeStatus.PROCESSING);
+        expect((await store.getEvent({messageId: 'safe', payload: null}))?.status).toBe(EventConsumeStatus.RETRY);
     });
 
     it('requeues after confirmed DLQ publication when the terminal fence cannot be persisted', async () => {
@@ -354,6 +354,26 @@ describe('ResilientEventConsumeProcessor', () => {
             );
             expect(consoleError.mock.calls.some(call => String(call[0]).includes('Event sent to dead-letter queue')))
                 .toBe(false);
+        });
+
+        it('waits before requeueing a failed dead letter without a retry queue', async () => {
+            broker.publishRaw.mockRejectedValue(new Error('confirm unavailable'));
+            const processor = new ResilientEventConsumeProcessor({
+                connection: 'amqp://localhost',
+                consumeQueue: {queue: 'main'},
+                deadLetterQueue: {queue: 'dead'},
+                eventsToProcess: [{type: 'known', handler: jest.fn().mockRejectedValue(new Error('permanent'))}],
+                storeConnectionRetryDelayMs: 100,
+                broker,
+                store
+            });
+            const startedAt = Date.now();
+
+            await expect(processor.processRaw(delivery({messageId: 'delayed-dead'}))).resolves.toBe('requeue');
+
+            expect(Date.now() - startedAt).toBeGreaterThanOrEqual(90);
+            expect((await store.getEvent({messageId: 'delayed-dead', payload: null}))?.status)
+                .toBe(EventConsumeStatus.RETRY);
         });
 
         it('does not report dead-letter success when its terminal transition loses fencing', async () => {

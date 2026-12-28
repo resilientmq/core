@@ -10,7 +10,7 @@ La librería fija un latido AMQP de 10 segundos cuando la URI o las opciones no 
 
 ## Recuperación del consumidor
 
-Cuando se cierra la conexión o el canal, el consumidor aborta los manejadores activos, descarta la conexión antigua y vuelve a conectar. Declara las colas de nuevo. La espera empieza en `reconnectDelayMs` (250 ms), se duplica tras cada fallo hasta `reconnectMaxDelayMs` (30 s) y varía un 20 % al azar.
+Cuando se cierra la conexión o el canal, o RabbitMQ cancela el consumidor (por ejemplo porque se ha borrado su cola), el consumidor aborta los manejadores activos, descarta la conexión antigua y vuelve a conectar. Declara las colas de nuevo. La espera empieza en `reconnectDelayMs` (250 ms), se duplica tras cada fallo hasta `reconnectMaxDelayMs` (30 s) y varía un 20 % al azar.
 
 La recuperación solo se aplica cuando `start()` ha tenido éxito. Si falla la primera conexión, `start()` rechaza.
 

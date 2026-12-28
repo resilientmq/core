@@ -27,7 +27,7 @@ order: 10
 | `processingTimeoutMs` | 300000 | Tiempo límite de un manejador y su middleware |
 | `processingLeaseMs` | 330000 | Lease del inbox. Debe ser mayor que `processingTimeoutMs` |
 | `storeConnectionRetries` | 3 | Intentos de la comprobación del almacén al arrancar. Entero positivo |
-| `storeConnectionRetryDelayMs` | 1000 | Espera entre esos intentos, antes de reencolar cuando no se puede procesar una entrega y entre reintentos de una reclamación o de la anotación de la finalización |
+| `storeConnectionRetryDelayMs` | 1000 | Espera entre esos intentos, antes de reencolar cuando no se puede procesar una entrega o, sin `retryQueue`, no se puede publicar su mensaje muerto y entre reintentos de una reclamación o de la anotación de la finalización |
 | `reconnectDelayMs` | 250 | Primera espera de recuperación |
 | `reconnectMaxDelayMs` | 30000 | Espera máxima de recuperación. No menor que `reconnectDelayMs` |
 | `shutdownTimeoutMs` | 30000 | Tiempo límite de `stop()`, incluida la espera de los manejadores abortados |

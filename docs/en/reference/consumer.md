@@ -27,7 +27,7 @@ order: 10
 | `processingTimeoutMs` | 300000 | Time limit of a handler and its middleware |
 | `processingLeaseMs` | 330000 | Inbox lease. Must be larger than `processingTimeoutMs` |
 | `storeConnectionRetries` | 3 | Attempts of the store check at start. Positive integer |
-| `storeConnectionRetryDelayMs` | 1000 | Delay between those attempts, before a requeue when a delivery cannot be processed, and between retries of a claim or completion write |
+| `storeConnectionRetryDelayMs` | 1000 | Delay between those attempts, before a requeue when a delivery cannot be processed or, without a `retryQueue`, its dead letter cannot be published, and between retries of a claim or completion write |
 | `reconnectDelayMs` | 250 | First recovery delay |
 | `reconnectMaxDelayMs` | 30000 | Largest recovery delay. Not less than `reconnectDelayMs` |
 | `shutdownTimeoutMs` | 30000 | Time limit of `stop()`, including the wait for aborted handlers |

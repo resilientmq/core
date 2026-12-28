@@ -1,3 +1,16 @@
+# [3.0.4] - 2026-12-28
+
+### Fixed
+
+- Stop a pending pass from publishing a claim whose lease has less than
+  `confirmTimeoutMs` left, which another replica could publish again. The row is
+  claimed again after its lease expires.
+- Release the inbox claim when the dead-letter publication fails, instead of
+  leaving it in `PROCESSING` until the lease expires. Without a `retryQueue`, a
+  consumer with a store waits `storeConnectionRetryDelayMs` before the requeue.
+- Recover the consumer when RabbitMQ cancels it, for example because its queue
+  was deleted, instead of stopping consumption without notice.
+
 # [3.0.3] - 2026-12-28
 
 ### Fixed

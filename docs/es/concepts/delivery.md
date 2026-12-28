@@ -29,7 +29,7 @@ Con cada entrega el consumidor hace esto:
 | Fallo, quedan intentos, con `retryQueue` | Se rechaza, para que RabbitMQ lo mueva a la cola de reintentos |
 | Fallo, sin intentos restantes o sin `retryQueue` | Se envía a la cola de mensajes muertos y se confirma |
 | Lo mismo, sin `deadLetterQueue` | Se confirma y se descarta |
-| Falla la publicación en la cola de mensajes muertos | Se rechaza hacia la cola de reintentos o se reencola |
+| Falla la publicación en la cola de mensajes muertos | Se libera la reclamación del inbox y la entrega se rechaza hacia la cola de reintentos o se reencola. Sin `retryQueue`, un consumidor con almacén espera `storeConnectionRetryDelayMs` antes de reencolar |
 | Falla la reclamación en el inbox | Se reencola tras `storeConnectionRetryDelayMs`, o se reintenta con la entrega retenida cuando reencolar gastaría un intento |
 | Falla la anotación de `DONE` después de que el manejador terminara bien | La escritura se reintenta cada `storeConnectionRetryDelayMs` mientras dura el lease. Entretanto el manejador no se ejecuta otra vez. Pasado el lease, o en una parada, la entrega se reencola |
 

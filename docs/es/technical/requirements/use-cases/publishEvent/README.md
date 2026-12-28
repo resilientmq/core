@@ -23,7 +23,7 @@ Objetivo: enviar un evento y saber que RabbitMQ lo tiene, o guardarlo en el outb
 | --- | --- |
 | Actor | Desarrollador |
 | Nivel | Objetivo de usuario |
-| Evidencia | `src/resilience/resilient-event-publisher.ts:59`, `src/resilience/resilient-event-publisher.ts:252` |
+| Evidencia | `src/resilience/resilient-event-publisher.ts:59`, `src/resilience/resilient-event-publisher.ts:265` |
 
 ## Precondiciones
 
@@ -49,7 +49,7 @@ Objetivo: enviar un evento y saber que RabbitMQ lo tiene, o guardarlo en el outb
 | A1 | 1 | Configuración no válida | El constructor lanza un error | Termina |
 | A2 | 2 | La identidad ya está publicada | Se resuelve sin publicar | Paso 3 |
 | A3 | 2 | `storeOnly` o `instantPublish: false` | Solo guarda | Paso 3 |
-| A4 | 2 | No se consigue la reserva | Se resuelve sin publicar | Paso 3 |
+| A4 | 2 | No se consigue la reserva, o le queda menos de `confirmTimeoutMs` de lease cuando se puede enviar | Se resuelve sin publicar | Paso 3 |
 | A5 | 2 | El envío falla dos veces, o no se puede abrir la conexión | Libera la reserva y se rechaza | Paso 3 |
 
 Reglas: RN-001, RN-005, RN-007.
@@ -133,10 +133,10 @@ end
 | Elemento | Ubicación | Verificado |
 | --- | --- | --- |
 | `publish` | `src/resilience/resilient-event-publisher.ts:59` | leído |
-| `publishClaim` | `src/resilience/resilient-event-publisher.ts:209` | leído |
-| `publishConfirmed` | `src/resilience/resilient-event-publisher.ts:252` | leído |
-| `leavesChannelUsable` | `src/resilience/resilient-event-publisher.ts:304` | leído |
-| `publishRaw` | `src/broker/amqp-queue.ts:113` | leído |
+| `publishClaim` | `src/resilience/resilient-event-publisher.ts:220` | leído |
+| `publishConfirmed` | `src/resilience/resilient-event-publisher.ts:265` | leído |
+| `leavesChannelUsable` | `src/resilience/resilient-event-publisher.ts:324` | leído |
+| `publishRaw` | `src/broker/amqp-queue.ts:115` | leído |
 
 ## Pruebas
 

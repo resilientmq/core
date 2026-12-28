@@ -51,9 +51,9 @@ Goal: handle each message of a queue, with delayed retries and a dead-letter que
 | A1 | 1 | Invalid configuration | The constructor throws | Ends |
 | A2 | 2 | Store check or first connection fails | `start()` rejects | Ends |
 | A3 | 3 | The handler fails or times out, attempts are left and there is a retry queue | Records `RETRY` (not after a timeout) and rejects to the retry queue | Step 3 |
-| A4 | 3 | The failure is final | Publishes the dead letter, records `ERROR` and acknowledges | Step 3 |
+| A4 | 3 | The failure is final | Publishes the dead letter, records `ERROR` and acknowledges. If the publication fails, releases the claim and rejects or requeues | Step 3 |
 | A5 | 3 | The event is completed or leased by another process | Acknowledges the duplicate, or holds or requeues the delivery | Step 3 |
-| A6 | 3 | The connection or channel closes | Aborts handlers and reconnects with a growing delay | Step 3 |
+| A6 | 3 | The connection or channel closes, or RabbitMQ cancels the consumer | Aborts handlers and reconnects with a growing delay | Step 3 |
 
 Rules: RN-001, RN-002, RN-003, RN-005, RN-006.
 
@@ -135,7 +135,7 @@ else acquired
   end
 end
 C -> R : disposition
-R -> C : channel closed (A6)
+R -> C : channel closed or consumer cancelled (A6)
 @enduml
 ```
 
@@ -169,3 +169,5 @@ R -> C : channel closed (A6)
 | TC-004 Dead letter before acknowledgment | A4 | `test/unit/resilience/resilient-event-consume-processor.test.ts:137` | passed |
 | TC-005 A live lease delays the delivery | A5 | `test/unit/resilience/resilient-event-consume-processor.test.ts:63` | passed |
 | TC-006 Recovery after a connection error | A6 | `test/unit/resilience/resilient-consumer.test.ts:79` | passed |
+| TC-022 A cancelled consumer is a lost channel | A6 | `test/unit/broker/amqp-queue.test.ts:134` | passed |
+| TC-023 A failed dead letter releases the claim | A4 | `test/unit/resilience/resilient-event-consume-processor.test.ts:158` | passed |

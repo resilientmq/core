@@ -1,2 +1,2 @@
 entry_point,kind,location,use_case,reason
-queue,consumer,src/broker/amqp-queue.ts:235,consumeEvents,
+queue,consumer,src/broker/amqp-queue.ts:241,consumeEvents,

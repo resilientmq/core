@@ -16,7 +16,7 @@ Most applications need only the consumer and the publisher. These are exported t
 | `publish(queue, event, options?)` | Publishes `event.payload` as JSON and waits for the confirm |
 | `publishRaw(queue, content, properties?, options?)` | Publishes a `Buffer` as it is |
 | `consume(queue, onMessage)` | JSON events. Acknowledges on success, rejects on any error |
-| `consumeRaw(queue, onMessage)` | Raw deliveries. Return `'ack'`, `'reject'` or `'requeue'`. A thrown error requeues |
+| `consumeRaw(queue, onMessage)` | Raw deliveries. Return `'ack'`, `'reject'` or `'requeue'`. A thrown error requeues. A cancellation by RabbitMQ is reported to `onDisconnect` as a channel failure |
 | `onDisconnect(listener)` | Listens for failures. Returns a function that removes the listener |
 | `cancelAllConsumers()` | Cancels consumers |
 | `waitForProcessing(timeoutMs = 10000)` | Waits for running handlers. Returns `boolean` |

@@ -96,7 +96,10 @@ export class ResilientEventPublisher {
         await this.publishClaim(claim);
     }
 
-    /** Claims and processes pending outbox rows with one rate gate across all batches. */
+    /**
+     * Claims and processes pending outbox rows with one rate gate across all batches.
+     * A claim whose lease has less than `confirmTimeoutMs` left at its turn is not sent.
+     */
     async processPendingEvents(options: ProcessPendingEventsOptions = {}): Promise<void> {
         if (this.stopping) return;
         if (this.pendingPass) return this.pendingPass;
@@ -189,31 +192,40 @@ export class ResilientEventPublisher {
             this.emit({name: 'outbox.claimed'});
 
             let index = 0;
+            let attempted = 0;
             const workers = Array.from({length: Math.min(concurrency, freshClaims.length)}, async () => {
                 while (!this.stopping && index < freshClaims.length) {
                     const claim = freshClaims[index++];
+                    const turnAt = rate === undefined ? Date.now() : Math.max(Date.now(), nextPublicationAt);
+                    if (!this.hasLeaseTime(claim.leaseExpiresAt, turnAt)) {
+                        seen.delete(claim.event.messageId);
+                        continue;
+                    }
                     await waitForRate();
                     if (this.stopping) return;
                     try {
-                        await this.publishClaim(claim);
+                        if (await this.publishClaim(claim)) attempted++;
+                        else seen.delete(claim.event.messageId);
                     } catch (error) {
+                        attempted++;
                         log('error', `[Publisher] Pending publication failed for ${claim.event.messageId}`, error);
                     }
                 }
             });
             await Promise.all(workers);
-            if (this.stopping || claims.length < batchSize) return;
+            if (this.stopping || attempted === 0 || claims.length < batchSize) return;
         }
     }
 
-    private async publishClaim(claim: ClaimedPublishEvent): Promise<void> {
+    /** Resolves `false`, leaving the claim untouched, when its lease has no time left to send it. */
+    private async publishClaim(claim: ClaimedPublishEvent): Promise<boolean> {
         const store = this.config.store;
         if (!store?.completePublishedEvent || !store.releasePublishEvent) {
             throw new Error('[Publisher] Claimed publication requires fenced store transitions');
         }
 
         try {
-            await this.publishConfirmed(claim.event);
+            if (!await this.publishConfirmed(claim.event, claim.leaseExpiresAt)) return false;
             const completed = await store.completePublishedEvent({
                 event: claim.event,
                 fencingToken: claim.fencingToken,
@@ -224,6 +236,7 @@ export class ResilientEventPublisher {
             if (!completed) {
                 throw new Error(`[Publisher] Lost fencing ownership after confirming ${claim.event.messageId}`);
             }
+            return true;
         } catch (error) {
             const failure = this.asError(error);
             try {
@@ -249,7 +262,11 @@ export class ResilientEventPublisher {
         }
     }
 
-    private async publishConfirmed(event: EventMessage): Promise<void> {
+    private hasLeaseTime(leaseExpiresAt: number, at: number): boolean {
+        return leaseExpiresAt - at >= (this.config.confirmTimeoutMs ?? 10000);
+    }
+
+    private async publishConfirmed(event: EventMessage, leaseExpiresAt = Number.POSITIVE_INFINITY): Promise<boolean> {
         await this.acquirePublishSlot();
         const startedAt = Date.now();
         try {
@@ -265,11 +282,13 @@ export class ResilientEventPublisher {
                 }
             };
             await this.ensureConnected();
+            if (!this.hasLeaseTime(leaseExpiresAt, Date.now())) return false;
             try {
                 await this.sendToBroker(outbound);
             } catch (error) {
                 if (this.stopping) throw error;
                 if (this.queue.closed || !this.leavesChannelUsable(error)) await this.recoverConnection();
+                if (Date.now() >= leaseExpiresAt) throw error;
                 await this.sendToBroker(outbound);
             }
             this.emit({
@@ -278,6 +297,7 @@ export class ResilientEventPublisher {
                 durationMs: Date.now() - startedAt
             });
             if (isLogLevelEnabled('info')) log('info', `[Publisher] Confirmed ${event.messageId}`);
+            return true;
         } finally {
             this.releasePublishSlot();
         }

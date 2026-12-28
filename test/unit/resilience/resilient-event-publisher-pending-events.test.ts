@@ -107,6 +107,61 @@ describe('ResilientEventPublisher distributed outbox', () => {
         expect(library.getPublishedMessages('orders')).toHaveLength(5);
     });
 
+    it('does not send a claim whose lease expired while waiting for its turn', async () => {
+        await seedPending(4);
+        const first = createPublisher({outboxLeaseMs: 500, confirmTimeoutMs: 100});
+        const second = createPublisher({outboxLeaseMs: 500, confirmTimeoutMs: 100});
+        const firstPass = first.processPendingEvents({
+            batchSize: 4,
+            maxPublishesPerSecond: 4,
+            maxConcurrentPublishes: 1
+        });
+        await new Promise(resolve => setTimeout(resolve, 600));
+        await second.processPendingEvents({batchSize: 4});
+        await firstPass;
+        const messageIds = library.getPublishedMessages('orders').map(message => message.properties.messageId);
+        expect(messageIds).toHaveLength(4);
+        expect(new Set(messageIds).size).toBe(4);
+    });
+
+    it('does not send a claim whose lease expired while waiting for a publication slot', async () => {
+        await seedPending(1);
+        const publisher = createPublisher({maxConcurrentPublishes: 1, outboxLeaseMs: 300, confirmTimeoutMs: 100});
+        await (publisher as any).acquirePublishSlot();
+        const pass = publisher.processPendingEvents({batchSize: 1});
+        await new Promise(resolve => setTimeout(resolve, 350));
+        (publisher as any).releasePublishSlot();
+        await pass;
+        expect(library.getPublishedMessages('orders')).toHaveLength(0);
+        expect(store.getCallCount('releasePublishEvent')).toBe(0);
+        expect(store.getCallCount('completePublishedEvent')).toBe(0);
+    });
+
+    it('leaves a claim without time left for the next pass', async () => {
+        await seedPending(3);
+        jest.spyOn(store, 'claimPendingEvents').mockImplementationOnce(async request => {
+            const claims = await EventStoreMock.prototype.claimPendingEvents.call(store, request);
+            return claims.map((claim, index) => index === 0 ? claim : {...claim, leaseExpiresAt: 0});
+        });
+        const publisher = createPublisher();
+        await publisher.processPendingEvents({batchSize: 3, maxConcurrentPublishes: 1});
+        expect(library.getPublishedMessages('orders')).toHaveLength(1);
+        expect(store.getCallCount('releasePublishEvent')).toBe(0);
+    });
+
+    it('ends the pass when no claim of a full batch has time left', async () => {
+        await seedPending(2);
+        const claim = jest.spyOn(store, 'claimPendingEvents').mockImplementation(async () => [0, 1].map(index => ({
+            event: {messageId: 'event-' + index, payload: {}},
+            fencingToken: 'expired',
+            leaseExpiresAt: 0
+        })));
+        const publisher = createPublisher();
+        await publisher.processPendingEvents({batchSize: 2});
+        expect(claim).toHaveBeenCalledTimes(1);
+        expect(library.getPublishedMessages('orders')).toHaveLength(0);
+    });
+
     async function seedPending(count: number): Promise<void> {
         for (let index = 0; index < count; index++) {
             await store.saveEvent({

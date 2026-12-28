@@ -23,7 +23,7 @@ Goal: publish what the outbox holds, from one or several replicas.
 | --- | --- |
 | Actor | Developer |
 | Level | User goal |
-| Evidence | `src/resilience/resilient-event-publisher.ts:100`, `src/resilience/resilient-event-publisher.ts:149`, `src/resilience/resilient-event-publisher.ts:334` |
+| Evidence | `src/resilience/resilient-event-publisher.ts:103`, `src/resilience/resilient-event-publisher.ts:152`, `src/resilience/resilient-event-publisher.ts:354` |
 
 ## Preconditions
 
@@ -49,6 +49,7 @@ Goal: publish what the outbox holds, from one or several replicas.
 | A2 | 2 | A publication fails | Releases it with `nextAttemptAt`, logs and continues | Step 2 |
 | A3 | 2 | The claim was lost when the confirm arrives | Logs an error; the event may be published again | Step 2 |
 | A4 | 2 | `disconnect()` during the pass | Takes no more claims | Ends |
+| A5 | 2 | A claim has less than `confirmTimeoutMs` of lease left at its turn | Does not send it; it is claimed again after the lease expires. The pass ends if a whole batch is like that | Step 2 |
 
 Rules: RN-001, RN-004, RN-005.
 
@@ -72,7 +73,7 @@ state "publishPendingEvents" as publishPendingEvents {
   state more <<choice>>
   Batch -down[bold]-> more
   more -up[bold]-> claim : [full]
-  Batch -left[dashed]-> Batch : error: publication A2\nerror: claim lost A3
+  Batch -left[dashed]-> Batch : error: publication A2\nerror: claim lost A3\nerror: lease too short A5
   Batch -right[dotted]-> [*] : cancel disconnect() A4
   more -down[bold]-> [*] : [last]
 }
@@ -83,7 +84,7 @@ state "publishPendingEvents" as publishPendingEvents {
 
 | Class | Stereotype | Handles | Flows |
 | --- | --- | --- | --- |
-| `ResilientEventPublisher` | control | The pass | A1, A2, A3, A4 |
+| `ResilientEventPublisher` | control | The pass | A1, A2, A3, A4, A5 |
 | `EventStore` | boundary | Claims of the outbox | A1, A3 |
 
 ## Design
@@ -101,7 +102,7 @@ participant "RabbitMQ" as R
 [-> P : processPendingEvents() (A1)
 loop while batches are full
   P -> S : claimPendingEvents()
-  loop each claim
+  loop each claim with lease left (else A5)
     P -> R : publication
     alt confirmed
       P -> S : completePublishedEvent()
@@ -119,15 +120,16 @@ note over P : disconnect() stops the loop (A4)
 | --- | --- | --- | --- |
 | `processPendingEvents()` | Method | `ResilientEventPublisher` | A1, A4 |
 | `publishClaim()` | Private method | `ResilientEventPublisher` | A2, A3 |
+| `hasLeaseTime()` | Private method | `ResilientEventPublisher` | A5 |
 
 ## Implementation
 
 | Element | Location | Verified |
 | --- | --- | --- |
-| `processPendingEventsInternal` | `src/resilience/resilient-event-publisher.ts:149` | read |
-| `publishClaim` | `src/resilience/resilient-event-publisher.ts:209` | read |
-| `startPendingEventsCheck` | `src/resilience/resilient-event-publisher.ts:334` | read |
-| `disconnectInternal` | `src/resilience/resilient-event-publisher.ts:119` | read |
+| `processPendingEventsInternal` | `src/resilience/resilient-event-publisher.ts:152` | read |
+| `publishClaim` | `src/resilience/resilient-event-publisher.ts:220` | read |
+| `startPendingEventsCheck` | `src/resilience/resilient-event-publisher.ts:354` | read |
+| `disconnectInternal` | `src/resilience/resilient-event-publisher.ts:122` | read |
 
 ## Tests
 
@@ -137,3 +139,5 @@ note over P : disconnect() stops the loop (A4)
 | TC-013 A failed row is released | A2 | `test/unit/resilience/resilient-event-publisher-pending-events.test.ts:75` | passed |
 | TC-014 A stale completion is rejected by the contract | A3 | `test/unit/resilience/consumer-graceful-shutdown-preservation.test.ts:5` | passed |
 | TC-015 One shared pass per process | A4 | `test/unit/resilience/resilient-event-publisher-pending-events.test.ts:100` | passed |
+| TC-024 A claim without time left is not sent | A5 | `test/unit/resilience/resilient-event-publisher-pending-events.test.ts:140` | passed |
+| TC-025 An expired claim is not sent twice | A5 | `test/unit/resilience/resilient-event-publisher-pending-events.test.ts:110` | passed |

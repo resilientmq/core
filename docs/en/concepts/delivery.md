@@ -29,7 +29,7 @@ For each delivery the consumer does this:
 | Failure, attempts left, with `retryQueue` | Rejected, so RabbitMQ moves it to the retry queue |
 | Failure, no attempts left, or no `retryQueue` | Sent to the dead-letter queue, then acknowledged |
 | The same, without `deadLetterQueue` | Acknowledged and discarded |
-| The dead-letter publication fails | Rejected to the retry queue, or requeued |
+| The dead-letter publication fails | The inbox claim is released, and the delivery is rejected to the retry queue or requeued. Without a `retryQueue`, a consumer with a store waits `storeConnectionRetryDelayMs` before the requeue |
 | The inbox claim fails | Requeued after `storeConnectionRetryDelayMs`, or retried while the delivery is held when a requeue would use an attempt |
 | Recording `DONE` fails after the handler succeeded | The write is retried every `storeConnectionRetryDelayMs` while the lease lasts. The handler does not run again in the meantime. After the lease, or on shutdown, the delivery is requeued |
 
