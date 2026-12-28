@@ -1,0 +1,12 @@
+{
+  "kind": "package",
+  "slug": "resilientmq-core",
+  "title": {
+    "en": "ResilientMQ Core",
+    "es": "ResilientMQ Core"
+  },
+  "summary": {
+    "en": "RabbitMQ consumer and publisher for Node.js with publisher confirms, delayed retries, a dead-letter queue, and contracts for a persistent inbox and outbox.",
+    "es": "Consumidor y publicador de RabbitMQ para Node.js con confirmaciones de publicación, reintentos diferidos, cola de mensajes muertos y contratos para un inbox y un outbox persistentes."
+  }
+}
