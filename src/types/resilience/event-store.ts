@@ -76,7 +76,7 @@ export interface PublishEventClaimRequest extends LeaseOwner {
 
 /** Outbox event protected by a fencing token. */
 export interface ClaimedPublishEvent {
-    /** Claimed event. */
+    /** Claimed event, as the store holds it. This is what the publisher sends. */
     event: EventMessage;
 
     /** Token required to complete or release the claim. */

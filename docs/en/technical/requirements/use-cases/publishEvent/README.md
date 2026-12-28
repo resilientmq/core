@@ -23,7 +23,7 @@ Goal: send one event and know that RabbitMQ has it, or keep it in the outbox.
 | --- | --- |
 | Actor | Developer |
 | Level | User goal |
-| Evidence | `src/resilience/resilient-event-publisher.ts:59`, `src/resilience/resilient-event-publisher.ts:265` |
+| Evidence | `src/resilience/resilient-event-publisher.ts:63`, `src/resilience/resilient-event-publisher.ts:269` |
 
 ## Preconditions
 
@@ -132,10 +132,10 @@ end
 
 | Element | Location | Verified |
 | --- | --- | --- |
-| `publish` | `src/resilience/resilient-event-publisher.ts:59` | read |
-| `publishClaim` | `src/resilience/resilient-event-publisher.ts:220` | read |
-| `publishConfirmed` | `src/resilience/resilient-event-publisher.ts:265` | read |
-| `leavesChannelUsable` | `src/resilience/resilient-event-publisher.ts:324` | read |
+| `publish` | `src/resilience/resilient-event-publisher.ts:63` | read |
+| `publishClaim` | `src/resilience/resilient-event-publisher.ts:224` | read |
+| `publishConfirmed` | `src/resilience/resilient-event-publisher.ts:269` | read |
+| `leavesChannelUsable` | `src/resilience/resilient-event-publisher.ts:328` | read |
 | `publishRaw` | `src/broker/amqp-queue.ts:115` | read |
 
 ## Tests
@@ -144,6 +144,6 @@ end
 | --- | --- | --- | --- |
 | TC-007 A destination is required | A1 | `test/unit/resilience/resilient-event-publisher.test.ts:22` | passed |
 | TC-008 A published identity is not sent again | A2 | `test/unit/resilience/resilient-event-publisher.test.ts:86` | passed |
-| TC-009 `storeOnly` needs a store | A3 | `test/unit/resilience/resilient-event-publisher.test.ts:151` | passed |
+| TC-009 `storeOnly` needs a store | A3 | `test/unit/resilience/resilient-event-publisher.test.ts:181` | passed |
 | TC-010 Claim and completion | A4 | `test/unit/resilience/resilient-event-publisher.test.ts:73` | passed |
-| TC-011 A failed claim is released | A5 | `test/unit/resilience/resilient-event-publisher.test.ts:95` | passed |
+| TC-011 A failed claim is released | A5 | `test/unit/resilience/resilient-event-publisher.test.ts:125` | passed |

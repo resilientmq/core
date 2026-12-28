@@ -109,6 +109,6 @@ state "writeEventStore" as writeEventStore {
 
 | Test | Covers | Location | Result |
 | --- | --- | --- | --- |
-| TC-016 A store without atomic methods is rejected | A1 | `test/unit/resilience/resilient-event-publisher.test.ts:168` | passed |
+| TC-016 A store without atomic methods is rejected | A1 | `test/unit/resilience/resilient-event-publisher.test.ts:198` | passed |
 | TC-017 The health read is bounded | A2 | `test/unit/resilience/resilient-consumer.test.ts:68` | passed |
 | TC-018 A lost fence requeues | A3 | `test/unit/resilience/resilient-event-consume-processor.test.ts:118` | passed |

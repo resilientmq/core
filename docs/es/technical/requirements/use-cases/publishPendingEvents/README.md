@@ -23,7 +23,7 @@ Objetivo: publicar lo que guarda el outbox, desde una o varias réplicas.
 | --- | --- |
 | Actor | Desarrollador |
 | Nivel | Objetivo de usuario |
-| Evidencia | `src/resilience/resilient-event-publisher.ts:103`, `src/resilience/resilient-event-publisher.ts:152`, `src/resilience/resilient-event-publisher.ts:354` |
+| Evidencia | `src/resilience/resilient-event-publisher.ts:107`, `src/resilience/resilient-event-publisher.ts:156`, `src/resilience/resilient-event-publisher.ts:358` |
 
 ## Precondiciones
 
@@ -126,16 +126,16 @@ note over P : disconnect() detiene el bucle (A4)
 
 | Elemento | Ubicación | Verificado |
 | --- | --- | --- |
-| `processPendingEventsInternal` | `src/resilience/resilient-event-publisher.ts:152` | leído |
-| `publishClaim` | `src/resilience/resilient-event-publisher.ts:220` | leído |
-| `startPendingEventsCheck` | `src/resilience/resilient-event-publisher.ts:354` | leído |
-| `disconnectInternal` | `src/resilience/resilient-event-publisher.ts:122` | leído |
+| `processPendingEventsInternal` | `src/resilience/resilient-event-publisher.ts:156` | leído |
+| `publishClaim` | `src/resilience/resilient-event-publisher.ts:224` | leído |
+| `startPendingEventsCheck` | `src/resilience/resilient-event-publisher.ts:358` | leído |
+| `disconnectInternal` | `src/resilience/resilient-event-publisher.ts:126` | leído |
 
 ## Pruebas
 
 | Prueba | Cubre | Ubicación | Resultado |
 | --- | --- | --- | --- |
-| TC-012 El modo diferido necesita los métodos con fencing | A1 | `test/unit/resilience/resilient-event-publisher.test.ts:157` | superada |
+| TC-012 El modo diferido necesita los métodos con fencing | A1 | `test/unit/resilience/resilient-event-publisher.test.ts:187` | superada |
 | TC-013 Una fila fallida se libera | A2 | `test/unit/resilience/resilient-event-publisher-pending-events.test.ts:75` | superada |
 | TC-014 El contrato rechaza un cierre atrasado | A3 | `test/unit/resilience/consumer-graceful-shutdown-preservation.test.ts:5` | superada |
 | TC-015 Una sola pasada por proceso | A4 | `test/unit/resilience/resilient-event-publisher-pending-events.test.ts:100` | superada |

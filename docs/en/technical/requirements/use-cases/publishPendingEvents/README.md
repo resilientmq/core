@@ -23,7 +23,7 @@ Goal: publish what the outbox holds, from one or several replicas.
 | --- | --- |
 | Actor | Developer |
 | Level | User goal |
-| Evidence | `src/resilience/resilient-event-publisher.ts:103`, `src/resilience/resilient-event-publisher.ts:152`, `src/resilience/resilient-event-publisher.ts:354` |
+| Evidence | `src/resilience/resilient-event-publisher.ts:107`, `src/resilience/resilient-event-publisher.ts:156`, `src/resilience/resilient-event-publisher.ts:358` |
 
 ## Preconditions
 
@@ -126,16 +126,16 @@ note over P : disconnect() stops the loop (A4)
 
 | Element | Location | Verified |
 | --- | --- | --- |
-| `processPendingEventsInternal` | `src/resilience/resilient-event-publisher.ts:152` | read |
-| `publishClaim` | `src/resilience/resilient-event-publisher.ts:220` | read |
-| `startPendingEventsCheck` | `src/resilience/resilient-event-publisher.ts:354` | read |
-| `disconnectInternal` | `src/resilience/resilient-event-publisher.ts:122` | read |
+| `processPendingEventsInternal` | `src/resilience/resilient-event-publisher.ts:156` | read |
+| `publishClaim` | `src/resilience/resilient-event-publisher.ts:224` | read |
+| `startPendingEventsCheck` | `src/resilience/resilient-event-publisher.ts:358` | read |
+| `disconnectInternal` | `src/resilience/resilient-event-publisher.ts:126` | read |
 
 ## Tests
 
 | Test | Covers | Location | Result |
 | --- | --- | --- | --- |
-| TC-012 Deferred mode needs the fenced methods | A1 | `test/unit/resilience/resilient-event-publisher.test.ts:157` | passed |
+| TC-012 Deferred mode needs the fenced methods | A1 | `test/unit/resilience/resilient-event-publisher.test.ts:187` | passed |
 | TC-013 A failed row is released | A2 | `test/unit/resilience/resilient-event-publisher-pending-events.test.ts:75` | passed |
 | TC-014 A stale completion is rejected by the contract | A3 | `test/unit/resilience/consumer-graceful-shutdown-preservation.test.ts:5` | passed |
 | TC-015 One shared pass per process | A4 | `test/unit/resilience/resilient-event-publisher-pending-events.test.ts:100` | passed |

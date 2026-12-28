@@ -49,5 +49,7 @@ A failed publication stays in the store and `publish()` rejects. In instant mode
 
 The `messageId` is the identity of the event. Use a stable one, so that a repeated request does not add a second event.
 
+The first content saved under a `messageId` wins. Publishing the same `messageId` again while it is pending sends the stored event, not the new one. The connectors do this since `@resilientmq/mongoose-connector` 3.1.1 and `@resilientmq/prisma-connector` 0.1.5. A store of your own has to return the stored event in the claim; if the claim holds no event, the publisher sends the given one.
+
 > [!WARNING]
 > The pending pass of the connectors claims every pending event of its table or collection, whatever publisher saved it, and sends it to its own queue or exchange. Publishers with different destinations need separate storage: a different `modelName` in Mongoose, a different `namespace` in Prisma.
