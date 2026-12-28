@@ -48,3 +48,5 @@ La pasada automática empieza en el constructor y mantiene vivo el proceso hasta
 El cuerpo es `event.payload` como JSON. `messageId` y `type` pasan a ser propiedades AMQP y también las cabeceras `x-message-id` y `x-event-type`. Se aplica `event.properties`. Se añaden además estas cabeceras: `x-resilientmq-service-id`, `x-resilientmq-instance-id` y `x-resilientmq-publication-id`. No se fija `contentType` salvo que lo indiques.
 
 La clave de enrutamiento de una publicación a un exchange es `event.routingKey`; si no, `exchange.routingKey`; si no, `''`.
+
+Una publicación que falla se envía una vez más. Antes se sustituye la conexión, salvo cuando el fallo afecta solo a ese mensaje: una devolución por no enrutable, una confirmación negativa o un cuerpo que no se puede serializar.

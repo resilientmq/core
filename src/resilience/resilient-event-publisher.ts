@@ -1,5 +1,6 @@
 import {createHash, randomUUID} from 'crypto';
 import {AmqpQueue} from '../broker/amqp-queue';
+import {isUnroutableError} from '../broker/publication-errors';
 import {isLogLevelEnabled, log} from '../logger/logger';
 import {
     ClaimedPublishEvent,
@@ -64,7 +65,12 @@ export class ResilientEventPublisher {
             if (options.storeOnly) {
                 throw new Error('[Publisher] storeOnly requires a configured store');
             }
-            await this.publishConfirmed(pendingEvent);
+            try {
+                await this.publishConfirmed(pendingEvent);
+            } catch (error) {
+                this.emit({name: 'publish.failed', messageId: event.messageId, errorName: this.asError(error).name});
+                throw error;
+            }
             return;
         }
 
@@ -260,27 +266,11 @@ export class ResilientEventPublisher {
             };
             await this.ensureConnected();
             try {
-                await this.queue.publish(
-                    this.config.queue ?? this.config.exchange!.name,
-                    outbound,
-                    {
-                        exchange: this.config.exchange,
-                        routingKey: outbound.routingKey ?? this.config.exchange?.routingKey,
-                        confirmTimeoutMs: this.config.confirmTimeoutMs
-                    }
-                );
+                await this.sendToBroker(outbound);
             } catch (error) {
                 if (this.stopping) throw error;
-                await this.recoverConnection();
-                await this.queue.publish(
-                    this.config.queue ?? this.config.exchange!.name,
-                    outbound,
-                    {
-                        exchange: this.config.exchange,
-                        routingKey: outbound.routingKey ?? this.config.exchange?.routingKey,
-                        confirmTimeoutMs: this.config.confirmTimeoutMs
-                    }
-                );
+                if (this.queue.closed || !this.leavesChannelUsable(error)) await this.recoverConnection();
+                await this.sendToBroker(outbound);
             }
             this.emit({
                 name: 'publish.confirmed',
@@ -291,6 +281,30 @@ export class ResilientEventPublisher {
         } finally {
             this.releasePublishSlot();
         }
+    }
+
+    private async sendToBroker(event: EventMessage): Promise<void> {
+        try {
+            await this.queue.publish(
+                this.config.queue ?? this.config.exchange!.name,
+                event,
+                {
+                    exchange: this.config.exchange,
+                    routingKey: event.routingKey ?? this.config.exchange?.routingKey,
+                    confirmTimeoutMs: this.config.confirmTimeoutMs
+                }
+            );
+        } catch (error) {
+            if (isUnroutableError(error)) this.emit({name: 'publish.returned', messageId: event.messageId});
+            throw error;
+        }
+    }
+
+    /** Failures that concern one message only; reconnecting would fail other in-flight publications. */
+    private leavesChannelUsable(error: unknown): boolean {
+        return isUnroutableError(error)
+            || error instanceof TypeError
+            || (error instanceof Error && error.message === 'message nacked');
     }
 
     private async ensureConnected(): Promise<void> {

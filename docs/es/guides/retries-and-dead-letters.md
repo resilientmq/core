@@ -45,8 +45,8 @@ export const deadLetterQueue: QueueBinding = {
 };
 ```
 
-> [!WARNING]
-> Con un exchange de mensajes muertos `direct` o `topic` sin `routingKey`, la publicación usa la clave de enrutamiento del mensaje fallido. No coincide con el enlace, así que la publicación falla y el mensaje se sigue reintentando.
+> [!NOTE]
+> Sin `routingKey`, un mensaje muerto se publica con la clave de enrutamiento del mensaje fallido. Si RabbitMQ lo devuelve como no enrutable, se publica otra vez con la clave vacía, que coincide con el enlace de la cola de mensajes muertos.
 
 ## Leer la cola de mensajes muertos
 

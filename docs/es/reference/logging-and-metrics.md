@@ -41,16 +41,14 @@ Cada evento tiene `name` y `timestamp`, y puede tener `messageId`, `serviceId`, 
 | `delivery.duplicate` | consumidor | El evento estaba completado | |
 | `delivery.lease_busy` | consumidor | El lease está ocupado | |
 | `consume.completed` | consumidor | Éxito. No con `IgnoredEventError` | `messagesProcessed` |
-| `consume.retry_scheduled` | consumidor | Reintento | `messagesRetried` |
-| `consume.failed` | consumidor | Fallo definitivo | `messagesFailed` |
+| `consume.retry_scheduled` | consumidor | Reintento | `messagesRetried`, `processingErrors` |
+| `consume.failed` | consumidor | Fallo definitivo | `messagesFailed`, `processingErrors` |
 | `consume.dead_lettered` | consumidor | Mensaje muerto confirmado | `messagesSentToDLQ` |
 | `publish.confirmed` | publicador | Confirmación recibida | `messagesPublished` |
-| `publish.failed` | publicador | Fallo de un evento reclamado del outbox | `processingErrors` |
+| `publish.failed` | publicador | Falla una publicación | `processingErrors` |
 | `outbox.claimed` | publicador | Una vez por lote reclamado | |
 | `outbox.released` | publicador | Reclamación liberada tras un fallo | |
-| `publish.returned` | nadie | Declarado en el tipo, nunca se emite | |
-
-Una publicación sin almacén que falla no emite ninguna métrica. `processingErrors` no cuenta los fallos del consumidor.
+| `publish.returned` | publicador | RabbitMQ devuelve una publicación como no enrutable, una vez por envío | |
 
 ## Contadores
 

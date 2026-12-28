@@ -18,11 +18,11 @@ There is no `deadLetterQueue`. Add one.
 
 ## A retry happens only after several minutes
 
-After a timeout or an abort, the inbox lease stays until `processingLeaseMs` passes (default 330 s). The redeliveries get `busy` and are requeued until then. Lower both `processingTimeoutMs` and `processingLeaseMs`.
+After a timeout, or an abort that the handler ignores, the inbox lease stays until `processingLeaseMs` passes (default 330 s). The redeliveries get `busy` until then. Lower both `processingTimeoutMs` and `processingLeaseMs`.
 
 ## A message reaches the dead-letter queue and the handler never ran
 
-The error is `Maximum delivery attempts (N) exceeded`. On a quorum queue, requeues count as attempts, and a busy lease requeues every 250 ms or less. Use a classic queue, or keep this case in mind when you read the dead-letter queue and publish those messages again.
+The error is `Maximum delivery attempts (N) exceeded`. Redeliveries after a crash or a closed connection count as attempts on a quorum queue, and on RabbitMQ 4.2 and older so does the first requeue of a message. Raise `maxAttempts` if the consumer restarts often, then publish those messages again. See [Delivery and retries](page:concepts/delivery).
 
 ## `Failed to connect to store after 3 attempts`
 

@@ -11,7 +11,7 @@ Los dos son opcionales. Se entrega un `store` al consumidor o al publicador. Los
 Antes de ejecutar el manejador, el consumidor reclama el evento. La reclamación tiene tres resultados:
 
 - `completed`: el evento está en un estado final. La entrega se confirma como duplicado.
-- `busy`: un lease no vencido posee el evento. La entrega se reencola.
+- `busy`: un lease no vencido posee el evento. La entrega se reencola o se retiene, consulta [Entrega y reintentos](page:concepts/delivery).
 - `acquired`: se ejecuta el manejador. La reclamación devuelve un token de fencing.
 
 | De | A | Cuándo |
@@ -29,7 +29,7 @@ La identidad del inbox incluye un hash de `serviceId` y del nombre de la cola. S
 
 El lease no se renueva. `processingLeaseMs` debe ser mayor que `processingTimeoutMs`.
 
-Dos casos dejan el evento en `PROCESSING` hasta que vence el lease: un tiempo de procesamiento agotado y un aborto causado por una parada o una conexión perdida. Hasta entonces, las reentregas reciben `busy`.
+Dos casos dejan el evento en `PROCESSING` hasta que vence el lease: un tiempo de procesamiento agotado y un manejador abortado que no vuelve a tiempo. Hasta entonces, las reentregas reciben `busy`. Un manejador que vuelve tras un aborto deja el evento en `RETRY`, así que la siguiente entrega puede reclamarlo.
 
 ## Outbox
 

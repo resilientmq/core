@@ -1,3 +1,25 @@
+# [3.0.3] - 2026-12-28
+
+### Fixed
+
+- Stop counting `x-acquired-count` as a delivery attempt. On RabbitMQ 4.3 and
+  later an explicit requeue no longer brings a message closer to the
+  dead-letter queue. `getDeliveryAttempt()` ignores that header.
+- On quorum queues of RabbitMQ 4.2 and older, hold a redelivered message while
+  its inbox lease is busy or the inbox is unavailable, instead of requeueing it
+  until it is dead-lettered without running its handler.
+- Retry a failed `DONE` write while the lease lasts instead of treating it as a
+  handler failure and running the handler again.
+- Make `stop()` wait, within `shutdownTimeoutMs`, for aborted handlers to
+  return, then release their inbox leases.
+- Publish a dead letter with an empty routing key when the dead-letter exchange
+  has no `routingKey` and the key of the failed message is unroutable.
+- Keep the publisher connection after an unroutable return, a negative
+  confirmation or a payload that cannot be serialized, so that other
+  publications in flight do not fail.
+- Emit `publish.returned`, emit `publish.failed` for publications without a
+  store, and count consumer retries and final failures in `processingErrors`.
+
 # [3.0.2] - 2026-12-27
 
 ### Security

@@ -45,8 +45,8 @@ export const deadLetterQueue: QueueBinding = {
 };
 ```
 
-> [!WARNING]
-> With a `direct` or `topic` dead-letter exchange and no `routingKey`, the publication uses the routing key of the failed message. It does not match the binding, so the publication fails and the message keeps retrying.
+> [!NOTE]
+> Without a `routingKey`, a dead letter is published with the routing key of the failed message. If RabbitMQ returns it as unroutable, it is published again with an empty routing key, which matches the binding of the dead-letter queue.
 
 ## Read the dead-letter queue
 

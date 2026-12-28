@@ -89,7 +89,7 @@ describe('ResilientEventConsumeProcessor', () => {
     it('uses quorum delivery counters without application-owned retry headers', () => {
         const processor = createProcessor({broker, store, handler: jest.fn()});
         expect(processor.getDeliveryAttempt(delivery({headers: {'x-delivery-count': 4}}))).toBe(5);
-        expect(processor.getDeliveryAttempt(delivery({headers: {'x-acquired-count': 6}}))).toBe(7);
+        expect(processor.getDeliveryAttempt(delivery({headers: {'x-acquired-count': 6}}))).toBe(1);
     });
 
     it('does not count a connection redelivery as a business retry', () => {
