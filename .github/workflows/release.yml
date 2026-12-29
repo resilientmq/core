@@ -124,10 +124,11 @@ jobs:
 
       - name: Validate build output
         run: |
-          for file in dist/index.js dist/index.d.ts; do
+          for file in dist/index.js dist/index.d.ts dist/index.mjs dist/index.d.mts; do
             [ -s "$file" ] || { echo "::error::Missing build artifact: $file"; exit 1; }
           done
           node -e "const moduleExports=require('./dist/index.js'); if(Object.keys(moduleExports).length===0) throw new Error('Package has no CommonJS exports')"
+          node --input-type=module -e "import {ResilientConsumer} from '@resilientmq/core'; if(typeof ResilientConsumer !== 'function') throw new Error('Package has no ES module exports')"
 
       - name: Inspect package tarball
         run: |

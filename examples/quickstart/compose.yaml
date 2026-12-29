@@ -1,0 +1,45 @@
+name: rmq-quickstart
+
+x-application: &application
+  image: rmq-quickstart-app
+  init: true
+  environment:
+    RABBITMQ_URL: amqp://quickstart:quickstart-only@rabbitmq:5672
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.3.5-management-alpine@sha256:b3b8b7f95f5382a19f9ea33540e604f30aad081d37ad9aba72255135765373a1
+    attach: false
+    stop_grace_period: 30s
+    environment:
+      # Example credentials. The broker publishes no port: only these containers can reach it.
+      RABBITMQ_DEFAULT_USER: quickstart
+      RABBITMQ_DEFAULT_PASS: quickstart-only
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+
+  consumer:
+    <<: *application
+    build:
+      context: ../..
+      dockerfile: examples/quickstart/Dockerfile
+    command: ["node", "consumer.mjs"]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/consumer-ready"]
+      interval: 1s
+      retries: 30
+
+  publisher:
+    <<: *application
+    pull_policy: never
+    command: ["node", "publisher.mjs"]
+    depends_on:
+      consumer:
+        condition: service_healthy

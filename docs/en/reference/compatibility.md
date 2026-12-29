@@ -9,7 +9,7 @@ order: 80
 | Node.js | `>=18`. The tests of the repository run on 18, 20, 22, 24 and 26 |
 | RabbitMQ | The tests of the repository run on 4.3.5 |
 | `amqplib` | 2.x, installed as a dependency |
-| Module format | CommonJS with TypeScript declarations |
+| Module format | ES module and CommonJS, with TypeScript declarations |
 
 | Connector | Version for this core | Node.js |
 |---|---|---|
