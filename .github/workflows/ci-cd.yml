@@ -9,6 +9,7 @@ on:
       - 'scripts/**'
       - 'package.json'
       - 'package-lock.json'
+      - 'jsr.json'
       - 'CHANGELOG.md'
       - 'tsconfig.json'
       - '.github/workflows/ci-cd.yml'
@@ -21,6 +22,7 @@ on:
       - 'scripts/**'
       - 'package.json'
       - 'package-lock.json'
+      - 'jsr.json'
       - 'CHANGELOG.md'
       - 'tsconfig.json'
       - '.github/workflows/ci-cd.yml'
@@ -309,10 +311,28 @@ jobs:
           path: test-results/benchmark-*.json
           retention-days: 90
 
+  jsr:
+    name: JSR dry run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Check the JSR package
+        run: npx -y jsr@0.16.1 publish --dry-run
+
   build:
     name: Build
     runs-on: ubuntu-latest
-    needs: [unit-tests, integration-tests, stress-tests, benchmarks]
+    needs: [unit-tests, integration-tests, stress-tests, benchmarks, jsr]
 
     steps:
       - uses: actions/checkout@v7
@@ -404,7 +424,7 @@ jobs:
   summary:
     name: CI/CD Summary
     runs-on: ubuntu-latest
-    needs: [unit-tests, integration-tests, stress-tests, benchmarks, build, release]
+    needs: [unit-tests, integration-tests, stress-tests, benchmarks, jsr, build, release]
     if: always()
 
     steps:
@@ -461,6 +481,7 @@ jobs:
             ['Integration Tests', '${{ needs.integration-tests.result }}'],
             ['Stress Tests',      '${{ needs.stress-tests.result }}'],
             ['Benchmarks',        '${{ needs.benchmarks.result }}'],
+            ['JSR Dry Run',       '${{ needs.jsr.result }}'],
             ['Build',             '${{ needs.build.result }}'],
             ['Release',           '${{ needs.release.result }}'],
           ];

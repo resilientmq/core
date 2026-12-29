@@ -1,0 +1,9 @@
+{
+    "name": "@resilientmq/core",
+    "version": "3.1.1",
+    "license": "MIT",
+    "exports": "./src/index.ts",
+    "publish": {
+        "include": ["src", "README.md", "LICENSE", "CHANGELOG.md", "jsr.json"]
+    }
+}
