@@ -39,4 +39,3 @@ How `@resilientmq/core` is built, for whoever changes it. The guides say how to 
 - [Domain model](./domain/README.md) and [glossary](./domain/glossary.md)
 - [Requirements and use cases](./requirements/README.md)
 - Decisions: [attempts](./quality/decisions/DEC-001-broker-owned-attempts.md), [leases and fencing](./quality/decisions/DEC-002-leases-and-fencing.md), [at least once](./quality/decisions/DEC-003-at-least-once.md), [store contracts](./quality/decisions/DEC-004-store-contracts.md)
-- [Open questions](./quality/open-questions.md)

@@ -39,4 +39,3 @@ Cómo está construido `@resilientmq/core`, para quien lo modifica. Las guías e
 - [Modelo de dominio](./domain/README.md) y [glosario](./domain/glossary.md)
 - [Requisitos y casos de uso](./requirements/README.md)
 - Decisiones: [intentos](./quality/decisions/DEC-001-broker-owned-attempts.md), [leases y fencing](./quality/decisions/DEC-002-leases-and-fencing.md), [al menos una vez](./quality/decisions/DEC-003-at-least-once.md), [contratos de store](./quality/decisions/DEC-004-store-contracts.md)
-- [Preguntas abiertas](./quality/open-questions.md)
