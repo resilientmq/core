@@ -6,6 +6,15 @@ RabbitMQ consumer and publisher for Node.js, part of ResilientMQ: publisher conf
 npm install @resilientmq/core
 ```
 
+The package is also on [JSR](https://jsr.io/@resilientmq/core):
+
+```bash
+npx jsr add @resilientmq/core
+deno add jsr:@resilientmq/core
+```
+
+Deno needs the `--allow-net` and `--allow-env` permissions to run it.
+
 The package works as an ES module and as CommonJS, with TypeScript declarations for both:
 
 ```js

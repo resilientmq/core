@@ -1,5 +1,6 @@
+import assert from 'node:assert/strict';
 import {execFileSync, execSync} from 'node:child_process';
-import {cpSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, renameSync, rmSync, symlinkSync} from 'node:fs';
+import {cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {after, before, test} from 'node:test';
@@ -34,6 +35,11 @@ before(() => {
 });
 
 after(() => rmSync(project, {recursive: true, force: true}));
+
+test('jsr.json declares the version of package.json', () => {
+    const read = file => JSON.parse(readFileSync(path.join(repository, file), 'utf8'));
+    assert.equal(read('jsr.json').version, read('package.json').version);
+});
 
 test('require and import share one implementation', () => {
     run(process.execPath, ['consumer.cjs'], {cwd: project});

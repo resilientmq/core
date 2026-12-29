@@ -1,3 +1,10 @@
+# [3.1.1] - 2026-12-29
+
+### Added
+
+- Publish the TypeScript source on [JSR](https://jsr.io/@resilientmq/core) as
+  `@resilientmq/core`. The npm package has the same code as 3.1.0.
+
 # [3.1.0] - 2026-12-29
 
 ### Added
