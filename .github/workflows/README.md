@@ -6,6 +6,8 @@ Runs on relevant pushes and pull requests to `main`, `master` and `develop`. It 
 
 The unit and integration matrices run on Node.js 18, 20, 22, 24 and 26. Stress tests and benchmarks run on Node.js 24. A successful push to `master` or `main` creates the package version tag when it does not exist and dispatches the release workflow on that tag.
 
+A push to `master` also publishes the version to [JSR](https://jsr.io/@resilientmq/core) when the repository variable `JSR_READY` is `true` and JSR does not have it yet, after waiting up to 10 minutes for npm to serve it. It runs here and not in `release.yml` because JSR only accepts a scope member as the actor, and the release workflow is dispatched by `github-actions[bot]`. To retry a failed publication, rerun the failed job.
+
 Before building, CI runs `npm pkg fix` against a temporary comparison. Any package metadata that npm would normalize fails the build and must be committed explicitly.
 
 ## release.yml — npm trusted publication
