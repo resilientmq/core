@@ -20,7 +20,7 @@ See [Compatibility](page:reference/compatibility) for the versions that are test
 npm install @resilientmq/core
 ```
 
-The library depends on `amqplib`, which npm installs with it. The package is CommonJS. You can load it with `require` or with `import`. Everything is exported from the package root.
+The library depends on `amqplib`, which npm installs with it. The package works as an ES module and as CommonJS, so you can load it with `import` or with `require`. Everything is exported from the package root.
 
 ## A broker for development
 

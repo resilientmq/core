@@ -6,6 +6,20 @@ RabbitMQ consumer and publisher for Node.js, part of ResilientMQ: publisher conf
 npm install @resilientmq/core
 ```
 
+The package works as an ES module and as CommonJS, with TypeScript declarations for both:
+
+```js
+import {ResilientConsumer, ResilientEventPublisher} from '@resilientmq/core';
+```
+
+```js
+const {ResilientConsumer, ResilientEventPublisher} = require('@resilientmq/core');
+```
+
+## Example
+
+[`examples/quickstart`](https://github.com/resilientmq/core/tree/master/examples/quickstart) runs RabbitMQ, a publisher and a consumer with `docker compose up`, and shows a processed event, retries, the dead-letter queue and a duplicate.
+
 ## Documentation
 
 - [Documentation](https://docs.didactika.org/en/packages/resilientmq-core/) ([Spanish](https://docs.didactika.org/es/packages/resilientmq-core/))

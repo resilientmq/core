@@ -1,0 +1,10 @@
+**
+!CHANGELOG.md
+!LICENSE
+!README.md
+!package.json
+!package-lock.json
+!tsconfig.json
+!scripts
+!src
+!examples/quickstart/*.mjs

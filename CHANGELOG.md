@@ -1,3 +1,13 @@
+# [3.1.0] - 2026-12-29
+
+### Added
+
+- Publish ES module entry points and declarations next to the CommonJS ones,
+  through an `exports` map with `import` and `require` conditions. Both load the
+  same CommonJS implementation, so classes, enums and logger settings are shared.
+  Published files stay importable by path.
+- Add a runnable example in `examples/quickstart`.
+
 # [3.0.5] - 2026-12-28
 
 ### Fixed

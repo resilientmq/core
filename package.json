@@ -1,8 +1,29 @@
 {
   "name": "@resilientmq/core",
-  "version": "3.0.5",
+  "version": "3.1.0",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./dist": "./dist/index.js",
+    "./dist/resilience": "./dist/resilience/index.js",
+    "./dist/types": "./dist/types/index.js",
+    "./dist/*.js": "./dist/*.js",
+    "./dist/*.d.ts": "./dist/*.d.ts",
+    "./dist/*.mjs": "./dist/*.mjs",
+    "./dist/*.d.mts": "./dist/*.d.mts",
+    "./dist/*": "./dist/*.js",
+    "./*": "./*"
+  },
   "description": "Core logic for resilient RabbitMQ event processing",
   "license": "MIT",
   "files": [
@@ -18,13 +39,14 @@
   },
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
-    "build": "npm run clean && tsc",
+    "build": "npm run clean && tsc && node scripts/build-esm.mjs",
     "test": "jest --config test/jest.config.js --forceExit",
     "test:unit": "jest --config test/jest.config.unit.js --forceExit",
+    "test:package": "npm run build && node --test test/package/package.test.mjs",
     "test:integration": "node test/scripts/run-integration-tests.js",
     "test:stress": "node --expose-gc ./node_modules/jest/bin/jest.js --config test/jest.config.stress.js --forceExit",
     "test:benchmark": "jest --config test/jest.config.benchmark.js --forceExit",
-    "test:all": "npm run test:unit && npm run test:integration && npm run test:stress",
+    "test:all": "npm run test:unit && npm run test:integration && npm run test:stress && npm run test:package",
     "test:coverage": "jest --config test/jest.config.unit.js --coverage --forceExit",
     "test:watch": "jest --config test/jest.config.unit.js --watch",
     "benchmark:report": "ts-node test/scripts/generate-benchmark-report.ts",
