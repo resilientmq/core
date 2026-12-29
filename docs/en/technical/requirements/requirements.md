@@ -11,11 +11,11 @@ sourceOfTruth: code
 
 | ID | Requirement | Priority | Origin | Confirmed by | Use cases |
 | --- | --- | --- | --- | --- | --- |
-| RF-001 | Consume events with handlers, retries and a dead-letter queue | Must | code | observed | consumeEvents |
-| RF-002 | Publish an event with a confirm, or save it in the outbox | Must | code | observed | publishEvent |
-| RF-003 | Publish pending events from several replicas | Must | code | observed | publishPendingEvents |
-| RF-004 | Accept a store written outside the package | Must | code | observed | writeEventStore |
-| RF-005 | Report activity through logs and metrics | Must | code | observed | observeRuntime |
+| RF-001 | Consume events with handlers, retries and a dead-letter queue | Must | code | released code | consumeEvents |
+| RF-002 | Publish an event with a confirm, or save it in the outbox | Must | code | released code | publishEvent |
+| RF-003 | Publish pending events from several replicas | Must | code | released code | publishPendingEvents |
+| RF-004 | Accept a store written outside the package | Must | code | released code | writeEventStore |
+| RF-005 | Report activity through logs and metrics | Must | code | released code | observeRuntime |
 
 ## Non-functional
 
